@@ -763,6 +763,30 @@ modal run capstone/benchmark_qwen4_modal.py::benchmark --gpu B200 --batches 1,10
         </li>
       </ul>
 
+      <h3>Planned Series Continuation → Capstone Culmination (Posts 6–10)</h3>
+      <ul class="ref-list">
+        <li>
+          <span class="ref-tag">Planned · Part 6</span>
+          <strong>TMA &amp; Upgrading the GEMM Ladder</strong> — Hopper Tensor Memory Accelerator (<code>cp.async.bulk</code> 2D descriptors), asynchronous barriers, warp specialization, and WGMMA pipelines.
+        </li>
+        <li>
+          <span class="ref-tag">Planned · Part 7</span>
+          <strong>Problems with Standard Attention &amp; FlashAttention (FA1)</strong> — Eliminating <code>O(N²)</code> HBM materialization via IO-aware SRAM tiling and online safe softmax.
+        </li>
+        <li>
+          <span class="ref-tag">Planned · Part 8</span>
+          <strong>FlashAttention Optimizations: FA2, FA3 &amp; FA4</strong> — Sequence parallelism (FA2), Hopper TMA/WGMMA/FP8 async overlap (FA3), and Blackwell 5th-gen UMMA/TMEM pipelining (FA4).
+        </li>
+        <li>
+          <span class="ref-tag">Planned · Part 9</span>
+          <strong>NVFP4 Blackwell Micro-Scaled Optimization</strong> — Native E2M1 + FP8 E4M3 16-element block scaling on B200 to cut weight bandwidth by 4× vs. BF16.
+        </li>
+        <li>
+          <span class="ref-tag qwen">Culmination · Part 10</span>
+          <strong>Optimizing Qwen 4 (<code>Qwen4-35B-A3B</code>) Kernels Across Scaling Users (<code>B = 1 → 64</code>)</strong> — Synthesizing TMA, Tensor Cores, IO-aware tiling, and NVFP4 across Rungs 1–4 to lift Arithmetic Intensity and realized MFU on H100 &amp; B200.
+        </li>
+      </ul>
+
       <h3>Alibaba Qwen 4 Official Documentation &amp; Model Cards</h3>
       <ul class="ref-list">
         <li>
