@@ -207,6 +207,7 @@
         <a href="#ladder">4-Rung Ladder</a>
         <a href="#matrix">Architecture Matrix</a>
         <a href="#validation">Deliverables</a>
+        <a href="#glossary">Glossary</a>
         <a href="#references">References</a>
       </div>
     </div>
@@ -285,20 +286,20 @@
 
       <div class="grid-2" style="margin-top:1.1rem;">
         <div class="card">
-          <div class="meta-label">01 · GPU Anatomy &amp; Execution Hierarchy</div>
-          <p style="margin:0.4rem 0 0; font-size:0.93rem;">32-thread warps hide latency across 64K 32-bit registers/SM and 228–256 KB on-chip SRAM/SM, but low-batch decode stalls warps on HBM3/HBM3e global loads.</p>
+          <div class="meta-label">01 · How GPUs Hide Memory Latency</div>
+          <p style="margin:0.4rem 0 0; font-size:0.93rem;">GPUs juggle groups of 32 threads (warps) across fast on-chip registers and shared memory (228–256 KB per SM). When only a few users are active, there isn't enough parallel work to hide slow trips to main GPU memory (HBM), so compute units sit waiting.</p>
         </div>
         <div class="card">
-          <div class="meta-label">02 · The Great AI Compromise &amp; Lazy Kernels</div>
-          <p style="margin:0.4rem 0 0; font-size:0.93rem;">Silicon prioritizes dense Tensor Cores over SRAM expansion and HBM pinout; unfused kernels spend an increasing fraction of wall-clock time idle on faster GPUs.</p>
+          <div class="meta-label">02 · The Great AI Compromise</div>
+          <p style="margin:0.4rem 0 0; font-size:0.93rem;">Modern GPUs pack far more math power (Tensor Cores) than memory bandwidth. If a kernel writes intermediate results back to slow HBM between steps, buying a faster GPU actually makes it spend a larger share of its time waiting.</p>
         </div>
         <div class="card">
-          <div class="meta-label">03 · The GEMM Optimization Ladder</div>
-          <p style="margin:0.4rem 0 0; font-size:0.93rem;">Approaching <code>I_ridge</code> demands 128-bit vectorized loads (<code>LDG.E.128</code>), TMA async double buffering, XOR SMEM bank swizzling, and <code>WGMMA</code>/<code>MMA</code>.</p>
+          <div class="meta-label">03 · Climbing the GEMM Ladder</div>
+          <p style="margin:0.4rem 0 0; font-size:0.93rem;">To feed Tensor Cores at full speed, kernels must load data in wide chunks, prefetch the next tile asynchronously (via Hopper's TMA), arrange shared memory to avoid bank conflicts (XOR swizzling), and issue hardware matrix instructions (<code>WGMMA</code>/<code>MMA</code>).</p>
         </div>
         <div class="card">
-          <div class="meta-label">04 · IO-Aware Tiling &amp; NVFP4 Micro-Scaling</div>
-          <p style="margin:0.4rem 0 0; font-size:0.93rem;">Extends FlashAttention SRAM tiling to DeltaNet &amp; MoE, paired with Blackwell native NVFP4 (E2M1 + FP8 E4M3 16-element block scales) for 4× weight traffic reduction vs. BF16.</p>
+          <div class="meta-label">04 · Tiling &amp; 4-Bit Weights (NVFP4)</div>
+          <p style="margin:0.4rem 0 0; font-size:0.93rem;">We apply FlashAttention's core idea—keeping intermediate data in fast on-chip SRAM—to Qwen 4's linear attention and MoE layers. On Blackwell (B200), native 4-bit weights (NVFP4 with small FP8 scaling factors) shrink memory traffic by 4× compared to 16-bit weights.</p>
         </div>
       </div>
     </section>
@@ -382,9 +383,9 @@
         <span style="color:var(--muted);">(*Note: NVIDIA superseded the B100 SKU with B200 on datacenter clouds including Modal; our hardware table compares Hopper H100 directly against Blackwell B200.)</span>
       </p>
       <p>
-        A crucial MoE insight: unlike dense models (where weight traffic is fixed as batch size grows), in a 256-expert top-8 MoE,
-        serving <code>B</code> concurrent users activates <code>E_unique(B) = 256 · (1 − (1 − 8/256)^B)</code> distinct experts per layer—so
-        <strong>weight bytes grow with <code>B</code></strong>, keeping even 10-user decode deeply memory-bound!
+        Here is why Mixture-of-Experts (MoE) models are uniquely tricky: in a normal dense model, serving 10 users at once reuses the exact same weights, which boosts efficiency by 10×.
+        In <code>Qwen4-35B-A3B</code>, each token picks <strong>8 out of 256 experts</strong>. As you serve more concurrent users (<code>B</code>), different users pick different experts—so the GPU has to load roughly
+        <code>256 · (1 − (1 − 8/256)^B)</code> distinct experts per layer. For 10 users, that's ~70 experts instead of 8, meaning <strong>memory traffic grows alongside user count</strong> and keeps decoding memory-bound.
       </p>
 
       <div class="controls" id="gpuControls">
@@ -551,22 +552,24 @@
         </p>
       </div>
 
-      <h3>Benchmarking Protocol &amp; Numerical Parity Gates</h3>
+      <h3>How We Test &amp; Verify Every Kernel</h3>
       <div class="grid-2" style="margin-top:0.75rem;">
         <div class="card">
-          <div class="meta-label">Workload &amp; Timing Discipline</div>
+          <div class="meta-label">Fair &amp; Repeatable Timing</div>
           <p style="margin:0.4rem 0 0; font-size:0.92rem;">
-            Reference baselines: un-fused PyTorch native, stock vLLM, and stock SGLang.
-            Sweep <code>B ∈ {1, 4, 10, 16, 64}</code>, context <code>L_ctx ∈ {1024, 4096, 16384}</code>, and <code>L_gen = 512</code>
-            using <strong>25 warm-up</strong> + <strong>100 timed decode iterations</strong> via synchronized CUDA events.
+            We compare our custom kernels against standard unfused PyTorch (and reference serving engines like vLLM and SGLang).
+            We test from <strong>1 up to 64 concurrent users</strong> (<code>B = 1, 4, 10, 16, 64</code>), across short, medium, and long prompts
+            (<code>1K, 4K, 16K</code> tokens), generating <code>512</code> new tokens. Before measuring, we run <strong>25 warm-up steps</strong> so GPU
+            clocks stabilize, then time <strong>100 generation steps</strong> using hardware CUDA timers.
           </p>
         </div>
         <div class="card">
-          <div class="meta-label">Parity Gate &amp; Profiling Suite</div>
+          <div class="meta-label">Accuracy First, Then Profiling</div>
           <p style="margin:0.4rem 0 0; font-size:0.92rem;">
-            Every kernel must pass automated verification against BF16/FP32 references
-            (<code>max_abs_err &lt; 1e-3</code>, <code>rel_l2_err &lt; 1e-4</code>) before recording
-            Nsight Compute (<code>ncu</code>) warp stalls &amp; HBM throughput and Nsight Systems (<code>nsys</code>) timelines.
+            Speed means nothing if the math drifts. Before any custom kernel's speedup counts, an automated test checks its output against
+            PyTorch's reference math—requiring every value to stay within <code>0.001</code> (<code>max_abs_err &lt; 1e-3</code>) and overall vector
+            error under <code>0.01%</code> (<code>rel_l2_err &lt; 1e-4</code>). Only passing kernels are profiled with <strong>Nsight Compute</strong>
+            (<code>ncu</code>) for memory stalls &amp; bandwidth, and <strong>Nsight Systems</strong> (<code>nsys</code>) for launch overhead.
           </p>
         </div>
       </div>
@@ -587,55 +590,54 @@ modal run capstone/benchmark_qwen4_modal.py::benchmark --gpu B200 --batches 1,10
       <div class="sec-num">04 · Four-Rung Kernel Optimization Ladder</div>
       <h2>Eliminating Intermediate HBM Round-Trips</h2>
       <p>
-        Each rung targets one specific subsystem of <code>Qwen4-35B-A3B</code>, validated against an automated numerical parity gate
-        (<code>max |Y_opt − Y_ref| &lt; 1e-3</code>, relative <code>L2 &lt; 1e-4</code>) and profiled with Nsight Compute (<code>ncu</code>).
+        Instead of optimizing everything at once, we climb four focused steps. Each step eliminates one major source of wasted memory trips inside <code>Qwen4-35B-A3B</code>, verified for exact math accuracy before moving up.
       </p>
 
       <div class="rung">
         <div class="rung-head">
-          <h3>Rung 1 · Fused Multi-Branch Gated Residual Streams (mHC)</h3>
-          <span class="rung-badge">Target: −68% residual HBM traffic</span>
+          <h3>Rung 1 · Fuse the 4-Branch Gated Residuals (mHC)</h3>
+          <span class="rung-badge">Target: −68% residual memory traffic</span>
         </div>
-        <p>Unifies RMSNorm, 4-branch residual mixing (<code>hc_count=4</code>), SiLU/sigmoid gating, and in-place residual accumulation into a single fused Triton/CUDA kernel.</p>
+        <p><strong>The problem:</strong> Qwen 4 splits its residual stream into 4 branches and runs normalization, gating, and addition as separate operations—reading and writing the same activations to slow HBM multiple times.</p>
         <ul>
-          <li>Vectorized 128-bit loads (<code>LDG.E.128</code> / <code>float4</code>) load hidden activations once into registers.</li>
-          <li>Warp-level variance reduction via <code>__shfl_xor_sync</code> eliminates intermediate SMEM syncs and HBM writes.</li>
+          <li><strong>The fix:</strong> Combine RMSNorm, SiLU gating, and 4-branch residual mixing into one Triton/CUDA kernel that reads the activations once in wide 128-bit chunks.</li>
+          <li>Compute the normalization directly inside fast thread registers using warp shuffles (<code>__shfl_xor_sync</code>), writing to HBM only once at the end.</li>
         </ul>
       </div>
 
       <div class="rung">
         <div class="rung-head">
-          <h3>Rung 2 · In-Register Gated DeltaNet Recurrent State Updates</h3>
+          <h3>Rung 2 · Keep Gated DeltaNet States On-Chip</h3>
           <span class="rung-badge">Target: 14 → 182 FLOPs/Byte · 3.4× kernel speedup</span>
         </div>
-        <p>Collapses the 1D causal short convolution (<code>kernel=4</code>) and FP32 delta-rule state update <code>S_t = α_t S_{t-1} + β_t (v_t − S_{t-1} k_t) ⊗ k_t^T</code> into an on-chip SRAM/register tiled pipeline.</p>
+        <p><strong>The problem:</strong> 30 of Qwen 4's 40 layers are linear-attention (Gated DeltaNet) layers. Unfused code writes their FP32 recurrent state matrix (<code>S_t</code>) out to HBM and reads it right back on every generated token.</p>
         <ul>
-          <li>Double-buffered TMA / <code>cp.async</code> streaming with XOR bank swizzling avoids 32-bank conflicts.</li>
-          <li>Blackwell's 256 KB/SM SRAM tiles full <code>d_state = 128</code> head states without spilling back to HBM.</li>
+          <li><strong>The fix:</strong> Fuse the short 1D convolution and the state update into one tiled kernel that keeps <code>S_t</code> alive in fast on-chip SRAM and registers.</li>
+          <li>Use asynchronous double-buffering (Hopper TMA / <code>cp.async</code>) and bank-conflict-free layouts; on Blackwell, the larger 256 KB/SM SRAM fits full <code>128×128</code> head states on-chip.</li>
         </ul>
       </div>
 
       <div class="rung">
         <div class="rung-head">
-          <h3>Rung 3 · Fused Sparse MoE Dispatch, Grouped GEMM &amp; Epilogue</h3>
+          <h3>Rung 3 · Fuse Sparse MoE Routing, Expert Math &amp; Activation</h3>
           <span class="rung-badge">Target: −74% MoE traffic · NVFP4 on Blackwell</span>
         </div>
-        <p>Replaces disjoint router → scatter → batched GEMM → SwiGLU → gather launches across 256 experts (top-8 + 1 shared) with a unified fused pipeline.</p>
+        <p><strong>The problem:</strong> Every layer routes each token to 8 of 256 experts. Stock code launches separate kernels to pick experts, copy tokens into temporary HBM buffers, multiply weights, apply SwiGLU, and scatter results back.</p>
         <ul>
-          <li>Warp-coalesced top-8 routing and permutation in SMEM eliminates global scatter buffers.</li>
-          <li><strong>Hopper:</strong> WGMMA BF16/FP8 + fused SwiGLU &amp; weighted reduction epilogue. <strong>Blackwell:</strong> native micro-scaled NVFP4 (E2M1 + FP8 block scales) halving weight traffic vs. FP8.</li>
+          <li><strong>The fix:</strong> Pick top-8 experts and group tokens directly in shared memory, then fuse the SwiGLU activation and final weighted sum right into the end of the matrix multiply.</li>
+          <li><strong>Hopper vs. Blackwell:</strong> Run FP8/BF16 Tensor Core matmuls (<code>WGMMA</code>) on H100, and switch to native 4-bit <strong>NVFP4</strong> on B200 to cut expert weight bandwidth in half vs. FP8 (and 4× vs. BF16).</li>
         </ul>
       </div>
 
       <div class="rung">
         <div class="rung-head">
-          <h3>Rung 4 · Fused Qwen Sparse Attention (QSA) &amp; KV Index Coalescing</h3>
+          <h3>Rung 4 · Fuse Qwen Sparse Attention (QSA) &amp; KV Lookup</h3>
           <span class="rung-badge">Target: ~90% HBM saturation · 2.8× long-context decode</span>
         </div>
-        <p>Fuses Qwen 4's dynamic sparse KV indexer (<code>indexer_budget=2048</code>) directly into an asynchronous Split-KV FlashAttention-3 decode kernel.</p>
+        <p><strong>The problem:</strong> Every 4th layer uses a sparse indexer to pick the most relevant past KV-cache pages (up to 2,048 tokens). Running indexing and attention separately causes scattered, inefficient memory reads.</p>
         <ul>
-          <li>On-chip index sorting/coalescing merges irregular KV page lookups into aligned 128-byte transactions.</li>
-          <li>Warp-specialized TMA prefetches selected KV pages into circular SMEM buffers while online softmax executes concurrently.</li>
+          <li><strong>The fix:</strong> Fuse the sparse indexer directly into an asynchronous FlashAttention-3 style decode kernel, sorting selected page addresses on-chip so memory reads coalesce into clean 128-byte bursts.</li>
+          <li>Overlap fetching the next KV pages (via TMA) with computing softmax on the current pages so Tensor Cores stay busy.</li>
         </ul>
       </div>
     </section>
@@ -705,28 +707,123 @@ modal run capstone/benchmark_qwen4_modal.py::benchmark --gpu B200 --batches 1,10
       <h2>Reproducible Pipeline &amp; Target Deliverables (Dec 28, 2026)</h2>
       <div class="grid-2">
         <div class="card">
-          <div class="meta-label">Validation Protocol</div>
+          <div class="meta-label">How Every Improvement Is Verified</div>
           <ul style="padding-left:1.15rem; margin-top:0.5rem; color:#cbd5e1; font-size:0.93rem;">
-            <li style="margin-bottom:0.4rem;"><strong>Commit &amp; Hardware Tagging:</strong> Every step logged with Git hash, kernel config, and H100 vs. B100/B200 hardware tag.</li>
-            <li style="margin-bottom:0.4rem;"><strong>Numerical Parity Gate:</strong> PyTest suite enforcing <code>max_abs_err &lt; 1e-3</code> and <code>rel_l2_err &lt; 1e-4</code> across all batches &amp; sequence lengths.</li>
-            <li style="margin-bottom:0.4rem;"><strong>Nsight Compute Roofline Audit:</strong> Achieved HBM GB/s, AI shift, and reductions in <code>Stall Long Scoreboard</code> &amp; <code>Stall Memory Throttle</code>.</li>
-            <li><strong>End-to-End Inference Metrics:</strong> Decode tok/s/user, TTFT, and realized MFU %.</li>
+            <li style="margin-bottom:0.4rem;"><strong>Full Traceability:</strong> Every optimization step records its exact Git commit, kernel settings, and GPU (H100 vs. B200).</li>
+            <li style="margin-bottom:0.4rem;"><strong>Automated Accuracy Checks:</strong> A PyTest suite verifies every custom kernel matches PyTorch's reference output within tight tolerances across all user counts and prompt lengths.</li>
+            <li style="margin-bottom:0.4rem;"><strong>Hardware Profiling (<code>ncu</code>):</strong> We confirm real hardware gains—higher HBM bandwidth utilization, higher Arithmetic Intensity, and fewer memory-wait stalls.</li>
+            <li><strong>User-Facing Speed:</strong> We report tokens/second per user, time-to-first-token (TTFT), and realized MFU % as users scale from <code>B = 1</code> to <code>64</code>.</li>
           </ul>
         </div>
         <div class="card">
           <div class="meta-label">Capstone Deliverables</div>
           <ul style="padding-left:1.15rem; margin-top:0.5rem; color:#cbd5e1; font-size:0.93rem;">
-            <li style="margin-bottom:0.4rem;"><strong>Open-Source Reproducible Kernel Repo:</strong> Triton, CuTe, and CUDA C++ implementations of Rungs 1–4 for <code>Qwen4-35B-A3B</code> with parity tests and Modal harnesses.</li>
-            <li style="margin-bottom:0.4rem;"><strong>Multi-Architecture MFU Benchmark Report:</strong> Empirical before/after MFU curves, HBM saturation profiles, and H100 vs. B100/B200 ablations.</li>
-            <li><strong>Concluding Blog Series Deep-Dive:</strong> Capstone engineering post on <a href="https://karthikbalasubramanian.github.io" target="_blank">karthikbalasubramanian.github.io</a> synthesizing multi-architecture memory-starvation mitigation.</li>
+            <li style="margin-bottom:0.4rem;"><strong>Open-Source Kernel Repository:</strong> Clean Triton, CuTe, and CUDA C++ implementations for Rungs 1–4 on <code>Qwen4-35B-A3B</code>, complete with accuracy tests and Modal scripts.</li>
+            <li style="margin-bottom:0.4rem;"><strong>Before-and-After Benchmark Report:</strong> Empirical MFU curves, HBM bandwidth profiles, and step-by-step H100 vs. B200 comparisons.</li>
+            <li><strong>Culminating Blog Deep-Dive:</strong> Final engineering post on <a href="https://karthikbalasubramanian.github.io" target="_blank">karthikbalasubramanian.github.io</a> tying the entire 10-part series together.</li>
           </ul>
         </div>
       </div>
     </section>
 
-    <!-- SECTION 7: REFERENCES -->
+    <!-- SECTION 7: GLOSSARY -->
+    <section id="glossary">
+      <div class="sec-num">07 · Plain-English Cheat Sheet</div>
+      <h2>Glossary of GPU &amp; Model Abbreviations</h2>
+      <p>Every acronym used in this report, explained simply:</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Term</th>
+              <th>Stands For</th>
+              <th>What It Means in Plain English</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>MFU</code></td>
+              <td>Model FLOPs Utilization</td>
+              <td>Percentage of the GPU's advertised peak math speed you actually achieve. Low MFU (e.g. &lt;1%) means your math units are mostly sitting idle waiting on memory.</td>
+            </tr>
+            <tr>
+              <td><code>AI</code> / <code>F/B</code></td>
+              <td>Arithmetic Intensity (FLOPs / Byte)</td>
+              <td>How many math operations the GPU performs for every byte it loads from main memory. Low AI = memory-bound; high AI = compute-bound.</td>
+            </tr>
+            <tr>
+              <td><code>HBM</code></td>
+              <td>High-Bandwidth Memory (HBM3 / HBM3e)</td>
+              <td>Main GPU VRAM (80 GB on H100, 192 GB on B200). Huge capacity, but much slower than on-chip memory.</td>
+            </tr>
+            <tr>
+              <td><code>SRAM</code> / <code>SMEM</code></td>
+              <td>Static RAM / Shared Memory</td>
+              <td>Tiny, ultra-fast on-chip scratchpad memory (228–256 KB per SM). Kernel fusion keeps data here so we avoid slow trips to HBM.</td>
+            </tr>
+            <tr>
+              <td><code>SM</code></td>
+              <td>Streaming Multiprocessor</td>
+              <td>One compute core cluster on an NVIDIA GPU (132 on H100, 160 on B200). Each SM holds registers, SRAM, CUDA cores, and Tensor Cores.</td>
+            </tr>
+            <tr>
+              <td><code>SOL</code></td>
+              <td>Speed of Light</td>
+              <td>The theoretical hardware ceiling (the fastest a step could possibly run if HBM bandwidth were 100% saturated with zero overhead).</td>
+            </tr>
+            <tr>
+              <td><code>TMA</code></td>
+              <td>Tensor Memory Accelerator</td>
+              <td>Dedicated hardware copy engine (Hopper &amp; Blackwell) that fetches 2D memory tiles from HBM into SRAM in the background while threads do math.</td>
+            </tr>
+            <tr>
+              <td><code>WGMMA</code> / <code>UMMA</code></td>
+              <td>Warp-Group / Unified Matrix Multiply-Accumulate</td>
+              <td>Hardware instructions that drive Tensor Cores at full speed (Hopper uses <code>WGMMA</code>; Blackwell uses 5th-gen <code>UMMA</code>).</td>
+            </tr>
+            <tr>
+              <td><code>MoE</code></td>
+              <td>Mixture of Experts</td>
+              <td>Model architecture where each token only uses a small subset of feed-forward networks (8 of 256 experts in Qwen 4) instead of the entire model.</td>
+            </tr>
+            <tr>
+              <td><code>mHC</code></td>
+              <td>Multi-Branch Hyper-Connection</td>
+              <td>Qwen 4's 4-branch gated residual stream that mixes 4 parallel activation paths across layers.</td>
+            </tr>
+            <tr>
+              <td><code>QSA</code></td>
+              <td>Qwen Sparse Attention</td>
+              <td>Qwen 4's attention layers (10 of 40) that use a lightweight indexer to look up only the top 2,048 most relevant past tokens from the KV cache.</td>
+            </tr>
+            <tr>
+              <td><code>PLE</code> / <code>MTP</code></td>
+              <td>Per-Layer Embedding / Multi-Token Prediction</td>
+              <td>Qwen 4's 20B n-gram embedding table (<code>PLE</code>) and 2B lookahead head (<code>MTP</code>) that sit alongside the 35B main model.</td>
+            </tr>
+            <tr>
+              <td><code>NVFP4</code></td>
+              <td>NVIDIA 4-Bit Floating Point</td>
+              <td>Blackwell's native 4-bit number format (with small FP8 scale factors per 16 numbers) that cuts weight memory traffic by 4× vs. BF16.</td>
+            </tr>
+            <tr>
+              <td><code>TTFT</code></td>
+              <td>Time to First Token</td>
+              <td>How long a user waits after sending a prompt before the very first answer token appears.</td>
+            </tr>
+            <tr>
+              <td><code>ncu</code> / <code>nsys</code></td>
+              <td>Nsight Compute / Nsight Systems</td>
+              <td>NVIDIA's two profilers: <code>ncu</code> zooms into one kernel (memory stalls, bandwidth, roofline); <code>nsys</code> shows the full timeline of kernel launches.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECTION 8: REFERENCES -->
     <section id="references">
-      <div class="sec-num">07 · Formal References &amp; Author's Technical Blog Series</div>
+      <div class="sec-num">08 · Formal References &amp; Author's Technical Blog Series</div>
       <h2>Complete Bibliography</h2>
 
       <h3>Author's GPU Architecture &amp; Kernel Engineering Blog Series</h3>
