@@ -1,0 +1,9 @@
+{
+  "_what": "Your promotion rule (Problem 7). Copy to rule.json, choose every number from your Problem 5 noise, commit it before the climb.",
+  "races": 3,
+  "each_at_least": 1.001,
+  "mean_at_least": 1.003,
+  "heldout_at_least": 0.995,
+  "regimes": ["cold", "fresh"],
+  "regimes_at_least": 0.997
+}

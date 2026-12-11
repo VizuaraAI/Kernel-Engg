@@ -13,6 +13,7 @@ sends the code and shows the results, so you need a Modal account and Python 3 o
 | [`lecture3`](lecture3) | Lecture 3: How does a GPU run your code? | Time the lecture's CUDA kernels on a photo of a dog on one H100, and count the warps whose 32 threads disagree at an if. |
 | [`assignment1`](assignment1) | Assignment 1: Rooflines, arithmetic intensity and the memory hierarchy | The handout and its four experiments on one H100: the GPU's two ceilings and its L2, the roofline traced with real matmuls, coalescing and bytes in flight, and RoPE four ways. |
 | [`assignment2`](assignment2) | Assignment 2: Climbing the matmul ladder, and tuning it for three shapes | The handout, a harness that checks and times your own kernels 2 to 7 on one H100, the one-knob sweeps, and an autotuner for Qwen3-8B's up-projection at 128, 1,024 and 8,192 tokens. |
+| [`assignment3`](assignment3) | Assignment 3: A kernel loop you can defend | The handout, a frozen judge that checks and races FlashAttention-3 3.0.1 on one H100, the noise and fool tools, and the starting files for an agent that climbs FA3 inside a spend cap you set. Due Sunday 10 January 2027. |
 
 We add a folder here after each lecture is taught.
 
