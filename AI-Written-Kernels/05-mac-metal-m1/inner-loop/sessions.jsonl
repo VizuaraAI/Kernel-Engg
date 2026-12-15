@@ -1,0 +1,20 @@
+{"ts": "2026-12-14T20:38:01+0530", "what": "o2_run start", "loadavg": 4.81, "swap_mb": 11059.81}
+{"ts": "2026-12-14T20:38:01+0530", "what": "waiting", "loadavg": 4.81, "swap_mb": 11059.81, "tag": "o2-E7"}
+{"ts": "2026-12-14T20:38:19+0530", "what": "o2_run start", "loadavg": 5.42, "swap_mb": 10959.56}
+{"ts": "2026-12-14T20:38:19+0530", "what": "waiting", "loadavg": 5.42, "swap_mb": 10959.56, "tag": "o2-E7"}
+{"ts": "2026-12-14T20:39:46+0530", "what": "o2_run start", "loadavg": 5.66, "swap_mb": 10980.56}
+{"ts": "2026-12-14T20:39:46+0530", "what": "waiting", "loadavg": 5.66, "swap_mb": 10996.88, "tag": "o2-E7"}
+{"ts": "2026-12-14T21:01:49+0530", "what": "quiet", "loadavg": 3.63, "swap_mb": 2356.12, "tag": "o2-E7", "waited": true}
+{"ts": "2026-12-14T21:01:49+0530", "what": "eval start", "loadavg": 3.63, "swap_mb": 2356.12, "id": "o2-E7", "control": "--lookahead", "cand": "--lookahead --fuse-glu"}
+{"ts": "2026-12-14T21:02:36+0530", "what": "eval done", "loadavg": 2.52, "swap_mb": 2247.06, "id": "o2-E7", "promoted": false, "tps": 171.28433333333336, "wins": [false, true, true]}
+{"ts": "2026-12-14T21:02:36+0530", "what": "quiet", "loadavg": 2.52, "swap_mb": 2247.06, "tag": "o2-E6", "waited": false}
+{"ts": "2026-12-14T21:02:36+0530", "what": "eval start", "loadavg": 2.52, "swap_mb": 2247.06, "id": "o2-E6", "control": "--lookahead", "cand": "--lookahead --fuse-add"}
+{"ts": "2026-12-14T21:03:23+0530", "what": "eval done", "loadavg": 2.64, "swap_mb": 2143.06, "id": "o2-E6", "promoted": false, "tps": 169.79333333333332, "wins": [false, true, false]}
+{"ts": "2026-12-14T21:03:23+0530", "what": "quiet", "loadavg": 2.64, "swap_mb": 2143.06, "tag": "o2-E8", "waited": false}
+{"ts": "2026-12-14T21:03:23+0530", "what": "eval start", "loadavg": 2.64, "swap_mb": 2143.06, "id": "o2-E8", "control": "--lookahead", "cand": "--lookahead --fuse-qkv"}
+{"ts": "2026-12-14T21:04:09+0530", "what": "eval done", "loadavg": 1.82, "swap_mb": 2135.06, "id": "o2-E8", "promoted": true, "tps": 171.40099999999998, "wins": [true, true, true]}
+{"ts": "2026-12-14T21:04:09+0530", "what": "quiet", "loadavg": 1.82, "swap_mb": 2135.06, "tag": "staircase", "waited": false}
+{"ts": "2026-12-14T21:04:09+0530", "what": "staircase start", "loadavg": 1.82, "swap_mb": 2135.06, "configs": 8}
+{"ts": "2026-12-14T21:04:43+0530", "what": "staircase", "loadavg": 1.87, "swap_mb": 2135.06, "note": "final staircase re-run in one session (interleaved, median of 3)"}
+{"ts": "2026-12-14T21:04:46+0530", "what": "rebuild", "loadavg": 1.96, "swap_mb": 2135.06, "default_flags": ["--fuse-qkv"], "exact": true}
+{"ts": "2026-12-14T21:04:46+0530", "what": "o2_run done", "loadavg": 1.96, "swap_mb": 2135.06, "results": {"o2-E7": "not promoted", "o2-E6": "not promoted", "o2-E8": "promoted"}}

@@ -1,0 +1,101 @@
+Note that running a local entrypoint in detached mode only keeps the last triggered Modal function alive after the parent process has been killed or disconnected.
+✓ Initialized. View run at 
+https://modal.com/apps/rajatdandekar/main/ap-sbRD7au7gjTPWthMZtOk1b
+✓ Created objects.
+├── 🔨 Created mount /Users/rajat/Desktop/Ramco Rise Claude 
+│   3/kernel-cohort-site/megakernel-book/lab/app.py
+├── 🔨 Created mount /Users/rajat/Desktop/Ramco Rise Claude 
+│   3/kernel-cohort-site/megakernel-book/lab/src
+└── 🔨 Created function h100.
+
+==========
+== CUDA ==
+==========
+
+CUDA Version 13.0.1
+
+Container image Copyright (c) 2016-2023, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+
+This container image and its contents are governed by the NVIDIA Deep Learning Container License.
+By pulling and using the container, you accept the terms and conditions of this license:
+https://developer.nvidia.com/ngc/nvidia-deep-learning-container-license
+
+A copy of this license is made available in this container at /NGC-DL-CONTAINER-LICENSE for your convenience.
+
+
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]
+Loading weights:  16%|█▋        | 48/291 [00:00<00:00, 478.99it/s]
+Loading weights:  33%|███▎      | 96/291 [00:00<00:00, 442.21it/s]
+Loading weights: 100%|██████████| 291/291 [00:00<00:00, 1057.93it/s]
+/usr/local/lib/python3.13/site-packages/torch/nn/modules/module.py:1794: FutureWarning: `past_key_values` is deprecated and will be removed in version 5.40.0 for `Qwen2ForCausalLM.forward`. Use `cache` instead.
+  return forward_call(*args, **kwargs)
+USDT:2026-11-30 11:35:36 32:32 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-11-30 11:35:36 32:32 SyncActivityProfilerHandler.cpp:46] profiler_stop
+eager {"complete_call_us": 18654.298000000403, "pipelined_call_us": 18722.04205000001, "launch_count": 1277, "kernel_duration_us": 2718.412, "kernel_span_us": 27428.7646484375, "distinct_kernels": 37, "first_two_calls_s": 0.03897091400000008}
+
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 291/291 [00:00<00:00, 10514.03it/s]
+/usr/local/lib/python3.13/site-packages/torch/_dynamo/guards.py:1464: RuntimeWarning: Guards may run slower on Python 3.13.0. Consider upgrading to Python 3.13.1+.
+  warnings.warn(
+USDT:2026-11-30 11:36:12 32:32 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-11-30 11:36:12 32:32 SyncActivityProfilerHandler.cpp:46] profiler_stop
+compile {"complete_call_us": 5927.318499999501, "pipelined_call_us": 5930.628599999998, "launch_count": 482, "kernel_duration_us": 1371.535, "kernel_span_us": 9906.7578125, "distinct_kernels": 24, "first_two_calls_s": 32.987509845999995}
+
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 291/291 [00:00<00:00, 8757.95it/s]
+/usr/local/lib/python3.13/site-packages/torch/nn/modules/module.py:1794: FutureWarning: `past_key_values` is deprecated and will be removed in version 5.40.0 for `Qwen2ForCausalLM.forward`. Use `cache` instead.
+  return forward_call(*args, **kwargs)
+/usr/local/lib/python3.13/site-packages/torch/_dynamo/guards.py:1464: RuntimeWarning: Guards may run slower on Python 3.13.0. Consider upgrading to Python 3.13.1+.
+  warnings.warn(
+USDT:2026-11-30 11:36:45 32:32 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-11-30 11:36:45 32:32 SyncActivityProfilerHandler.cpp:46] profiler_stop
+compile_cudagraph {"complete_call_us": 2255.223500000625, "pipelined_call_us": 1521.435649999958, "launch_count": 483, "kernel_duration_us": 1352.987, "kernel_span_us": 2328.986328125, "distinct_kernels": 25, "first_two_calls_s": 30.486229756}
+wrote /out/ladder2/ladder/jukofyork_DeepSeek-V3-DRAFT-0.6B-v3.0.json
+
+Loading weights:   0%|          | 0/218 [00:00<?, ?it/s]
+Loading weights:   0%|          | 1/218 [00:00<02:46,  1.30it/s]
+Loading weights:   2%|▏         | 5/218 [00:00<00:29,  7.19it/s]
+Loading weights:  27%|██▋       | 58/218 [00:01<00:01, 96.76it/s]
+Loading weights:  36%|███▌      | 79/218 [00:01<00:01, 104.26it/s]
+Loading weights:  44%|████▍     | 97/218 [00:01<00:01, 85.00it/s] 
+Loading weights:  51%|█████     | 111/218 [00:01<00:01, 90.01it/s]
+Loading weights:  57%|█████▋    | 124/218 [00:01<00:01, 90.97it/s]
+Loading weights:  62%|██████▏   | 136/218 [00:01<00:00, 82.24it/s]
+Loading weights:  67%|██████▋   | 146/218 [00:02<00:00, 82.21it/s]
+Loading weights:  72%|███████▏  | 156/218 [00:02<00:01, 55.57it/s]
+Loading weights:  84%|████████▍ | 184/218 [00:02<00:00, 89.32it/s]
+Loading weights:  90%|█████████ | 197/218 [00:02<00:00, 66.21it/s]
+Loading weights: 100%|██████████| 218/218 [00:02<00:00, 74.32it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+/usr/local/lib/python3.13/site-packages/torch/nn/modules/module.py:1794: FutureWarning: `past_key_values` is deprecated and will be removed in version 5.40.0 for `LlamaForCausalLM.forward`. Use `cache` instead.
+  return forward_call(*args, **kwargs)
+USDT:2026-11-30 11:37:04 215:215 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-11-30 11:37:04 215:215 SyncActivityProfilerHandler.cpp:46] profiler_stop
+eager {"complete_call_us": 17908.48699999259, "pipelined_call_us": 17684.949424999984, "launch_count": 1229, "kernel_duration_us": 3488.0, "kernel_span_us": 25286.412109375, "distinct_kernels": 35, "first_two_calls_s": 0.037940724999998565}
+
+Loading weights:   0%|          | 0/218 [00:00<?, ?it/s]
+Loading weights:  29%|██▉       | 64/218 [00:00<00:00, 638.11it/s]
+Loading weights:  59%|█████▉    | 129/218 [00:00<00:00, 631.60it/s]
+Loading weights:  95%|█████████▌| 208/218 [00:00<00:00, 697.30it/s]
+Loading weights: 100%|██████████| 218/218 [00:00<00:00, 693.61it/s]
+/usr/local/lib/python3.13/site-packages/torch/_dynamo/guards.py:1464: RuntimeWarning: Guards may run slower on Python 3.13.0. Consider upgrading to Python 3.13.1+.
+  warnings.warn(
+USDT:2026-11-30 11:37:40 215:215 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-11-30 11:37:40 215:215 SyncActivityProfilerHandler.cpp:46] profiler_stop
+compile {"complete_call_us": 5958.61699999034, "pipelined_call_us": 5601.334175000261, "launch_count": 410, "kernel_duration_us": 2120.396, "kernel_span_us": 7745.7451171875, "distinct_kernels": 21, "first_two_calls_s": 31.703497517000002}
+
+Loading weights:   0%|          | 0/218 [00:00<?, ?it/s]
+Loading weights:  34%|███▍      | 75/218 [00:00<00:00, 741.50it/s]
+Loading weights:  72%|███████▏  | 156/218 [00:00<00:00, 759.78it/s]
+Loading weights: 100%|██████████| 218/218 [00:00<00:00, 795.34it/s]
+/usr/local/lib/python3.13/site-packages/torch/nn/modules/module.py:1794: FutureWarning: `past_key_values` is deprecated and will be removed in version 5.40.0 for `LlamaForCausalLM.forward`. Use `cache` instead.
+  return forward_call(*args, **kwargs)
+/usr/local/lib/python3.13/site-packages/torch/_dynamo/guards.py:1464: RuntimeWarning: Guards may run slower on Python 3.13.0. Consider upgrading to Python 3.13.1+.
+  warnings.warn(
+USDT:2026-11-30 11:38:08 215:215 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-11-30 11:38:08 215:215 SyncActivityProfilerHandler.cpp:46] profiler_stop
+compile_cudagraph {"complete_call_us": 2869.809499998155, "pipelined_call_us": 2244.098899999614, "launch_count": 411, "kernel_duration_us": 2091.639, "kernel_span_us": 2858.6015625, "distinct_kernels": 22, "first_two_calls_s": 25.338717003}
+wrote /out/ladder2/ladder/HuggingFaceTB_SmolLM-1.7B.json
+[exit 0] tag=ladder2
+✓ App completed. View run at 
+https://modal.com/apps/rajatdandekar/main/ap-sbRD7au7gjTPWthMZtOk1b

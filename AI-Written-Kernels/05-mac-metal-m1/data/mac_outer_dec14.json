@@ -1,0 +1,71 @@
+{
+ "lab": "mac",
+ "date": "2026-12-14",
+ "prev_tps": 173.7,
+ "cards": 8,
+ "raced": 3,
+ "kept": [
+  {
+   "name": "Fused q|k|v matvec (E4's qkv half, retried)",
+   "what": "q, k and v as ONE 960-row matvec on the judged kernel (-60 dispatches/token). E4 (qkv+gateup together) went 2/3 on 10 Dec; retried alone on top of the round-2 control, per its published source.",
+   "kernel_or_engine": "engine",
+   "source_type": "arXiv paper (metalSPARSE, fused QKV GEMV)",
+   "source_url": "https://arxiv.org/abs/2611.14545",
+   "source_date": "2026-10-27",
+   "tps_after": 171.4,
+   "step_ratio": 1.0177,
+   "sandwiches": [
+    {
+     "c1": 168.38,
+     "x": 172.3,
+     "c2": 168.02,
+     "win": true
+    },
+    {
+     "c1": 169.72,
+     "x": 172.25,
+     "c2": 169.43,
+     "win": true
+    },
+    {
+     "c1": 168.08,
+     "x": 169.65,
+     "c2": 166.93,
+     "win": true
+    }
+   ]
+  }
+ ],
+ "final_tps": 171.4,
+ "staircase": [
+  {
+   "name": "v0: k00_plain, CPU waits each token",
+   "tps": 32.623,
+   "exact": true
+  },
+  {
+   "name": "k01_simd_row",
+   "tps": 121.416,
+   "exact": true
+  },
+  {
+   "name": "k02_half4",
+   "tps": 143.152,
+   "exact": true
+  },
+  {
+   "name": "k03_unroll_k",
+   "tps": 154.585,
+   "exact": true
+  },
+  {
+   "name": "k03 + one-token lookahead (final)",
+   "tps": 173.693,
+   "exact": true
+  }
+ ],
+ "ceiling_tps": 223.2,
+ "loadavg_final": 1.87,
+ "spend_usd": 0,
+ "notes": "Round 2 of the outer loop, 14 Dec 2026. 8 new scout cards (I6-I8, N2-N3, E6-E8), all URLs fetched and verified; I8 (MLX gemv_wide) and N2 (MTLResidencySet) are verified not-applicable (M3+/macOS 15+ only; this Mac is M1, macOS 13.0), N3: no verifiable Nov-Dec 2026 X-sourced idea found. model/model.safetensors had been deleted from disk on 14 Dec morning; re-downloaded from huggingface.co and verified by reproducing all 256 reference tokens with max |logit diff| 7.39e-5, the same value as the 10 Dec run. All three fused kernels are bit-identical by construction (k03's exact rowdot and reduction order); 256/256 tokens exact in every flag combination before any judging. 3 candidates judged by tools/e2e_ab.py (3 sandwiches control,candidate,control; all 256 tokens exact required); 1 promoted, losses recorded: ['o2-E7', 'o2-E6']. bench/staircase.json is still the 10 Dec one (backed up as staircase_dec10.json); the round-2 staircase runs in the same overnight session."
+}

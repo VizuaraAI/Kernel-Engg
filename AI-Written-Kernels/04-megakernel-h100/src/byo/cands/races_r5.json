@@ -1,0 +1,14 @@
+[
+ {"name": "aa5",         "x": {"name": "relacq", "kernel": "cands/relacq.cu","define": ["OPT=15","UNROLL=2","DOT=1","RELACQ=1","TAG=rq"]},
+                         "y": {"name": "relacq2","kernel": "cands/relacq.cu","define": ["OPT=15","UNROLL=2","DOT=1","RELACQ=1","TAG=rq2"]}},
+ {"name": "nsleep",      "x": {"name": "relacq", "kernel": "cands/relacq.cu","define": ["OPT=15","UNROLL=2","DOT=1","RELACQ=1","TAG=rq"]},
+                         "y": {"name": "nsleep", "kernel": "cands/nsleep.cu","define": ["OPT=15","UNROLL=2","DOT=1","RELACQ=1","NSLEEP=1","TAG=ns"]}},
+ {"name": "opt31_retune","x": {"name": "relacq", "kernel": "cands/relacq.cu","define": ["OPT=15","UNROLL=2","DOT=1","RELACQ=1","TAG=rq"]},
+                         "y": {"name": "rq31",   "kernel": "cands/relacq.cu","define": ["OPT=31","UNROLL=2","DOT=1","RELACQ=1","TAG=rq31"]}},
+ {"name": "endgame5",    "x": {"name": "ctrl",   "kernel": "byo_kernel.cu",  "define": ["OPT=15","UNROLL=2","DOT=1","TAG=ctrl"]},
+                         "y": {"name": "relacq", "kernel": "cands/relacq.cu","define": ["OPT=15","UNROLL=2","DOT=1","RELACQ=1","TAG=rq"]}},
+ {"name": "ns_total",    "x": {"name": "ctrl",   "kernel": "byo_kernel.cu",  "define": ["OPT=15","UNROLL=2","DOT=1","TAG=ctrl"]},
+                         "y": {"name": "nsleep", "kernel": "cands/nsleep.cu","define": ["OPT=15","UNROLL=2","DOT=1","RELACQ=1","NSLEEP=1","TAG=ns"]}},
+ {"name": "opt31_total", "x": {"name": "ctrl",   "kernel": "byo_kernel.cu",  "define": ["OPT=15","UNROLL=2","DOT=1","TAG=ctrl"]},
+                         "y": {"name": "rq31",   "kernel": "cands/relacq.cu","define": ["OPT=31","UNROLL=2","DOT=1","RELACQ=1","TAG=rq31"]}}
+]

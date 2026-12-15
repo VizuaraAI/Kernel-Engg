@@ -1,0 +1,155 @@
+{
+  "model": "HuggingFaceTB/SmolLM-135M@1d461723eec654e65efdc40cf49301c89c0c92f4",
+  "hf_attentions": [
+    "eager"
+  ],
+  "gpu": "NVIDIA H100 80GB HBM3",
+  "samples": 100,
+  "warmup": 5,
+  "hoist_params": false,
+  "cudnn_sdp_enabled": true,
+  "cudnn_sdp_probe_error": null,
+  "comparison": "one Dynamo/AOT capture and one post-grad canonicalization per cell; Inductor (max-autotune, PDL) and MegaBake compile deep copies of that graph (post_grad_sha256) and replay through the same cudagraph_trees wrapper",
+  "cells": [
+    {
+      "mode": "decode",
+      "attention": "eager",
+      "attention_used": "eager",
+      "context": 0,
+      "capacity": 214,
+      "batch": 1,
+      "argmax": false,
+      "shared_setup_s": 29.50212181500001,
+      "post_grad_sha256": "cab96e5ef6cbd8a878e2b282790c3f21cbd8ef2dfcaf777666936bfb561fc026",
+      "hoist_params": false,
+      "cudnn_sdp_enabled": true,
+      "inductor_graph_sha256": "cab96e5ef6cbd8a878e2b282790c3f21cbd8ef2dfcaf777666936bfb561fc026",
+      "hoisted_nodes": 0,
+      "compile_errors": {},
+      "verify": {
+        "fx_purity": "ok",
+        "inductor_fallback_ops": 0,
+        "inductor_block_mask_ops": [],
+        "inductor_extern_kernels": {
+          "mm": 15
+        },
+        "inductor_vendor_kernels": [],
+        "integer_state": "exact",
+        "layer0_kv_rel_l2": 0.0,
+        "layer1_kv_rel_l2": 0.0,
+        "teacher_forced": {
+          "status": "measured",
+          "plan_regions": 375,
+          "plan_head": "scheduler=phase; workers=132;bodies=region:add_1:fused:generic/generic_elementwise_fused,region:add_6:generic/generic_el"
+        },
+        "eager_vs_fp32": 0.08660311937574088,
+        "eager_kv_vs_fp32": 0.011132030192355997,
+        "inductor_vs_fp32": 0.027655804592316285,
+        "inductor_kv_vs_fp32": 0.011802854791692397,
+        "megabake_vs_fp32": 0.06470632178211973,
+        "megabake_kv_vs_fp32": 0.010828106854888296,
+        "megabake_vs_bf16": 0.023635932104258933
+      },
+      "param_bytes": 269030016,
+      "active_kv_bytes": 23040,
+      "flops": 269030016,
+      "hbm_bw_tb_s": 4.39,
+      "peak_tflop_s": 989.0,
+      "sol_floor_us": 61.287712072892944,
+      "backends": {
+        "inductor": {
+          "backend": "inductor",
+          "post_grad_sha256": "cab96e5ef6cbd8a878e2b282790c3f21cbd8ef2dfcaf777666936bfb561fc026",
+          "hoist_params": false,
+          "cudnn_sdp_enabled": true,
+          "complete_call_us": 1794.7209999960023,
+          "pipelined_call_us": 1284.588399999791,
+          "launch_count": 569,
+          "kernel_duration_us": 1238.796,
+          "kernel_names": [
+            "nvjet_sm90_tst_8x64_64x16_4x1_v_bz_TNN",
+            "triton_per_fused__softmax__to_copy_add_arange_expand_le_mul_prepare_softmax_online_scalar_tensor_unsqueeze_view_where_zeros_7",
+            "triton_per_fused__to_copy__unsafe_view_add_embedding_mean_mul_pow_rsqrt_10",
+            "triton_per_fused__to_copy__unsafe_view_add_embedding_mean_mul_pow_rsqrt_14",
+            "triton_per_fused__to_copy__unsafe_view_add_embedding_mean_mul_pow_rsqrt_16",
+            "triton_per_fused__to_copy__unsafe_view_add_mean_mul_pow_rsqrt_18",
+            "triton_per_fused__to_copy__unsafe_view_add_mean_mul_pow_rsqrt_19",
+            "triton_per_fused__to_copy__unsafe_view_add_mean_mul_pow_rsqrt_20",
+            "triton_per_fused__to_copy__unsafe_view_add_mean_mul_pow_rsqrt_21",
+            "triton_per_fused__to_copy__unsafe_view_add_mean_mul_pow_rsqrt_25",
+            "triton_per_fused__to_copy_add_embedding_mean_mul_pow_rsqrt_0",
+            "triton_poi_fused__to_copy__unsafe_view_add_arange_cat_cos_index_copy_mul_neg_sin_slice_transpose_unsqueeze_view_2",
+            "triton_poi_fused__to_copy__unsafe_view_add_cat_cos_mul_neg_sin_slice_transpose_unsqueeze_view_4",
+            "triton_poi_fused__unsafe_view_add_arange_index_copy_transpose_view_3",
+            "triton_poi_fused__unsafe_view_mul_silu_12",
+            "triton_poi_fused_add_copy__15",
+            "triton_poi_fused_clone_expand_unsqueeze_5",
+            "triton_tem_fused__softmax__to_copy__unsafe_view_add_arange_bmm_clone_expand_le_mul_scalar_tensor_unsqueeze_view_where_zeros_8",
+            "triton_tem_fused__to_copy__unsafe_view_add_bmm_cat_clone_cos_expand_mul_neg_sin_slice_transpose_unsqueeze_view_6",
+            "triton_tem_fused__to_copy__unsafe_view_add_mean_mm_mul_pow_rsqrt_silu_t_view_22",
+            "triton_tem_fused__to_copy__unsafe_view_add_mean_mm_mul_pow_rsqrt_t_view_26",
+            "triton_tem_fused__to_copy_add_mean_mm_mul_pow_rsqrt_t_view_17",
+            "triton_tem_fused__unsafe_view_mm_mul_silu_t_view_13",
+            "triton_tem_fused__unsafe_view_mm_mul_silu_t_view_23",
+            "triton_tem_fused__unsafe_view_mm_mul_silu_t_view_24",
+            "triton_tem_fused_mm_t_transpose_view_9",
+            "triton_tem_fused_mm_t_view_1",
+            "triton_tem_fused_mm_t_view_11"
+          ],
+          "compile_s": 68.560171908,
+          "inductor_fallback_ops": 0,
+          "pct_sol_pipelined": 4.77
+        },
+        "megabake": {
+          "backend": "megabake",
+          "post_grad_sha256": "cab96e5ef6cbd8a878e2b282790c3f21cbd8ef2dfcaf777666936bfb561fc026",
+          "hoist_params": false,
+          "cudnn_sdp_enabled": true,
+          "complete_call_us": 1264.3319999909863,
+          "pipelined_call_us": 764.2339800000286,
+          "launch_count": 1,
+          "kernel_duration_us": 749.827,
+          "kernel_names": [
+            "kernel_cutlass_megabake_kernel_tensorptri32gmemalign16o1__tensorptri64gmemalign16o1_tensorptri32gmemalign16oi641_tensorptri64_gmem_align16_o_1_tensorptri64_gmem_align16_o_1_tensorptri64_g_0"
+          ],
+          "compile_s": 36.421124694999975,
+          "inductor_fallback_ops": 0,
+          "pct_sol_pipelined": 8.02,
+          "phases": 375,
+          "barriers": 92
+        }
+      }
+    }
+  ],
+  "summary": [
+    {
+      "mode": "decode",
+      "attention": "eager",
+      "context": 0,
+      "backend": "inductor",
+      "post_grad_sha256": "cab96e5ef6cbd8a878e2b282790c3f21cbd8ef2dfcaf777666936bfb561fc026",
+      "hoist_params": false,
+      "cudnn_sdp_enabled": true,
+      "inductor_fallback_ops": 0,
+      "launch_count": 569,
+      "complete_call_us": 1794.7209999960023,
+      "pipelined_call_us": 1284.588399999791,
+      "pct_sol_pipelined": 4.77
+    },
+    {
+      "mode": "decode",
+      "attention": "eager",
+      "context": 0,
+      "backend": "megabake",
+      "post_grad_sha256": "cab96e5ef6cbd8a878e2b282790c3f21cbd8ef2dfcaf777666936bfb561fc026",
+      "hoist_params": false,
+      "cudnn_sdp_enabled": true,
+      "inductor_fallback_ops": 0,
+      "launch_count": 1,
+      "complete_call_us": 1264.3319999909863,
+      "pipelined_call_us": 764.2339800000286,
+      "pct_sol_pipelined": 8.02
+    }
+  ],
+  "identical_post_grad_sha256": true
+}

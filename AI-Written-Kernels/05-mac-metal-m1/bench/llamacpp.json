@@ -1,0 +1,23 @@
+{
+ "llamacpp_commit": "7de1119facdc7d8184594929e9182774beaf16c4 (10 Dec 2026)",
+ "build": "cmake Release, GGML_METAL=ON, GGML_METAL_EMBED_LIBRARY=ON, static libs, target llama-bench only (llama-cli is not a target in this version); -j1 with a swap watchdog; clone, build and GGUF deleted afterwards",
+ "model": "SmolLM-135M converted with the repo's convert_hf_to_gguf.py --outtype f16 (270.9 MB)",
+ "command": "llama-bench -m smollm135m-f16.gguf -p 0 -n 64 -ngl 99 -r 10",
+ "first_run_r5_tps": 128.58,
+ "interleaved_tg64_tps_mean_of_10": [
+  131.11,
+  133.35
+ ],
+ "stddev_of_10": [
+  10.82,
+  7.34
+ ],
+ "interleaved_ours_tps": [
+  167.814,
+  163.321
+ ],
+ "flash_attn_on_tps": 132.86,
+ "llamacpp_tps": 132.2,
+ "ours_same_session_tps": 165.6,
+ "note": "run order: llama, ours, llama, ours, llama fa=1. llama-bench tg64 decodes 64 tokens from an empty context; ours decodes 4 prompts x 64 tokens. Both batch 1, fp16 weights, Metal."
+}

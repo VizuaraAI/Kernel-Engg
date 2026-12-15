@@ -1,0 +1,104 @@
+{
+ "model": "jukofyork/DeepSeek-V3-DRAFT-0.6B-v3.0",
+ "gpu": "NVIDIA H100 80GB HBM3",
+ "kernel": "byo_kernel.cu",
+ "label": "",
+ "runs": [
+  {
+   "info": {
+    "defs": {
+     "H": 896,
+     "I": 4864,
+     "NH": 14,
+     "NKV": 2,
+     "HD": 64,
+     "NL": 24,
+     "V": 129280,
+     "CAP": 4400,
+     "G": 132,
+     "T": 1024,
+     "QKV_BIAS": 1,
+     "EPS": "1e-06f",
+     "ATT_SCALE": "0.125f",
+     "OPT": "15"
+    },
+    "tied": false,
+    "qkv_bias": true,
+    "compile_s": 1.7551596950000032,
+    "blocks_per_sm": 1,
+    "weight_bytes": 1178992640,
+    "param_bytes": 1179135744,
+    "barriers": 120,
+    "jobs": 121,
+    "kernel_lines": 607,
+    "wpr": {
+     "qkv": 3,
+     "o": 4,
+     "gu": 1,
+     "d": 4,
+     "lm": 1
+    }
+   },
+   "judge": {
+    "positions": 54,
+    "same_next_token": 54,
+    "worst_rel_error": 4.8433971642225515e-06,
+    "smallest_ref_margin": 0.01793956756591797,
+    "passed": true,
+    "wide_same": 54,
+    "wide_err": 4.8433971642225515e-06
+   },
+   "judge_wide": {
+    "positions": 54,
+    "same_next_token": 54,
+    "worst_rel_error": 4.8433971642225515e-06,
+    "smallest_ref_margin": 0.01793956756591797,
+    "passed": true
+   },
+   "time": {
+    "complete_call_us": 736.404000008406,
+    "pipelined_call_us": 772.6874400000838,
+    "kernel_event_us": 780.3680002689362,
+    "launch_count": 1,
+    "samples": 100,
+    "floor_us": 351.98081910447763,
+    "pct_of_limit": 45.55280710974666
+   },
+   "repeats": [
+    772.4067200001627,
+    772.4888900000337,
+    771.6352299999585,
+    771.711109999842,
+    771.8031999999653
+   ],
+   "contexts": {
+    "128": {
+     "complete_call_us": 786.0965000077158,
+     "pipelined_call_us": 778.2304749994751,
+     "kernel_event_us": 780.4639935493469,
+     "launch_count": 1,
+     "samples": 40
+    },
+    "1024": {
+     "complete_call_us": 812.9599999904258,
+     "pipelined_call_us": 807.3103249998326,
+     "kernel_event_us": 810.4160130023956,
+     "launch_count": 1,
+     "samples": 40
+    },
+    "4096": {
+     "complete_call_us": 966.3175000014235,
+     "pipelined_call_us": 961.0588750000204,
+     "kernel_event_us": 964.495986700058,
+     "launch_count": 1,
+     "samples": 40
+    }
+   }
+  }
+ ],
+ "reference": {
+  "prompt": "The capital of France is",
+  "tokens": 54,
+  "text": "<\uff5cbegin\u2581of\u2581sentence\uff5c>The capital of France is Paris. It is the largest city in Europe and the third largest in the world. It is located on the Seine River, which is the longest river in the world. The city is famous for its beautiful architecture, world-class museums, and"
+ }
+}

@@ -1,0 +1,57 @@
+
+Loading weights:   0%|          | 0/272 [00:00<?, ?it/s]
+Loading weights:  46%|████▋     | 126/272 [00:00<00:00, 1237.69it/s]
+Loading weights: 100%|██████████| 272/272 [00:00<00:00, 1693.17it/s]
+BUILT relacq {"name": "relacq", "kernel": "cands/relacq.cu", "define": ["OPT=15", "UNROLL=2", "DOT=1", "RELACQ=1", "TAG=rq"]}
+BUILT rq-w0 {"name": "rq-w0", "kernel": "cands/relacq.cu", "define": ["OPT=15", "UNROLL=2", "DOT=1", "RELACQ=1", "TAG=rqw0"], "wide_at": 0}
+BUILT rqpf-w0 {"name": "rqpf-w0", "kernel": "cands/pdl_pf.cu", "define": ["OPT=15", "UNROLL=2", "DOT=1", "RELACQ=1", "PF=1", "TAG=rqpfw0"], "wide_at": 0}
+BUILT ctrl {"name": "ctrl", "kernel": "byo_kernel.cu", "define": ["OPT=15", "UNROLL=2", "DOT=1", "TAG=ctrl"]}
+[transformers] `past_key_values`/`cache_params` are deprecated. Use `cache` instead.
+/usr/local/lib/python3.13/site-packages/torch/nn/modules/module.py:1794: FutureWarning: `past_key_values` is deprecated and will be removed in version 5.40.0 for `LlamaForCausalLM.forward`. Use `cache` instead.
+  return forward_call(*args, **kwargs)
+ARM relacq {"positions": 53, "same_next_token": 53, "worst_rel_error": 3.399823071958963e-06, "smallest_ref_margin": 0.0462799072265625, "passed": true, "wide_same": 53, "wide_err": 2.895603074648534e-06}
+ARM rq-w0 {"positions": 53, "same_next_token": 53, "worst_rel_error": 3.399823071958963e-06, "smallest_ref_margin": 0.0462799072265625, "passed": true, "wide_same": 53, "wide_err": 2.895603074648534e-06}
+ARM rqpf-w0 {"positions": 53, "same_next_token": 53, "worst_rel_error": 3.399823071958963e-06, "smallest_ref_margin": 0.0462799072265625, "passed": true, "wide_same": 53, "wide_err": 2.895603074648534e-06}
+ARM ctrl {"positions": 53, "same_next_token": 53, "worst_rel_error": 3.399823071958963e-06, "smallest_ref_margin": 0.0462799072265625, "passed": true, "wide_same": 53, "wide_err": 2.895603074648534e-06}
+BLOCK rq_then_wide0 relacq 551.79 504.14
+BLOCK rq_then_wide0 rq-w0 562.38 566.05
+BLOCK rq_then_wide0 rq-w0 561.62 564.22
+BLOCK rq_then_wide0 relacq 553.43 504.41
+BLOCK rq_then_wide0 rq-w0 557.48 560.38
+BLOCK rq_then_wide0 relacq 551.83 504.01
+BLOCK rq_then_wide0 relacq 553.28 504.53
+BLOCK rq_then_wide0 rq-w0 562.0 565.12
+RACE rq_then_wide0 relacq 552.6 vs rq-w0 561.8 ratio 1.0167
+BLOCK w0_then_pf rq-w0 561.88 565.39
+BLOCK w0_then_pf rqpf-w0 553.73 558.2
+BLOCK w0_then_pf rqpf-w0 553.15 558.08
+BLOCK w0_then_pf rq-w0 562.59 565.15
+BLOCK w0_then_pf rqpf-w0 552.67 556.87
+BLOCK w0_then_pf rq-w0 562.27 564.55
+BLOCK w0_then_pf rq-w0 558.12 561.07
+BLOCK w0_then_pf rqpf-w0 555.19 559.62
+RACE w0_then_pf rq-w0 562.1 vs rqpf-w0 553.4 ratio 0.9846
+BLOCK rqw0_total ctrl 609.97 561.09
+BLOCK rqw0_total rq-w0 562.0 564.46
+BLOCK rqw0_total rq-w0 560.08 562.25
+BLOCK rqw0_total ctrl 609.89 561.51
+BLOCK rqw0_total rq-w0 557.51 559.9
+BLOCK rqw0_total ctrl 610.26 562.01
+BLOCK rqw0_total ctrl 610.73 562.01
+BLOCK rqw0_total rq-w0 561.95 564.93
+RACE rqw0_total ctrl 610.1 vs rq-w0 561.0 ratio 0.9195
+BLOCK rqpfw0_total ctrl 609.96 561.78
+BLOCK rqpfw0_total rqpf-w0 553.96 558.67
+BLOCK rqpfw0_total rqpf-w0 555.94 560.55
+BLOCK rqpfw0_total ctrl 607.05 560.17
+BLOCK rqpfw0_total rqpf-w0 556.21 561.66
+BLOCK rqpfw0_total ctrl 607.78 559.75
+BLOCK rqpfw0_total ctrl 606.83 558.62
+BLOCK rqpfw0_total rqpf-w0 554.14 559.43
+RACE rqpfw0_total ctrl 607.4 vs rqpf-w0 555.0 ratio 0.9138
+wrote /out/outer_r3/races.json
+decode_eager_0 inductor: {"backend": "inductor", "post_grad_sha256": "cab96e5ef6cbd8a878e2b282790c3f21cbd8ef2dfcaf777666936bfb561fc026", "hoist_params": false, "cudnn_sdp_enabled": true, "complete_call_us": 1847.0755000024042, "pipelined_call_us": 1287.6484499999208, "launch_count": 569, "kernel_duration_us": 1330.511, "compile_s": 42.198288844000004, "inductor_fallback_ops": 0, "pct_sol_pipelined
+decode_eager_0 megabake: {"backend": "megabake", "post_grad_sha256": "cab96e5ef6cbd8a878e2b282790c3f21cbd8ef2dfcaf777666936bfb561fc026", "hoist_params": false, "cudnn_sdp_enabled": true, "complete_call_us": 1341.178500005924, "pipelined_call_us": 765.7443300000466, "launch_count": 1, "kernel_duration_us": 744.046, "compile_s": 27.52552399999999, "inductor_fallback_ops": 0, "pct_sol_pipelined": 8.0
+wrote /out/outer_r3/megabake/report.json
+
+[exit 0]

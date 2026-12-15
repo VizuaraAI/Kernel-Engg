@@ -1,0 +1,81 @@
+{
+ "model": "HuggingFaceTB/SmolLM-1.7B",
+ "gpu": "NVIDIA H100 80GB HBM3",
+ "kernel": "byo_kernel.cu",
+ "label": "",
+ "runs": [
+  {
+   "info": {
+    "defs": {
+     "H": 2048,
+     "I": 8192,
+     "NH": 32,
+     "NKV": 32,
+     "HD": 64,
+     "NL": 24,
+     "V": 49152,
+     "CAP": 512,
+     "G": 132,
+     "T": 1024,
+     "QKV_BIAS": 0,
+     "EPS": "1e-05f",
+     "ATT_SCALE": "0.125f",
+     "OPT": "15",
+     "UNROLL": "1",
+     "DOT": "1"
+    },
+    "tied": true,
+    "qkv_bias": false,
+    "compile_s": 2.1959712430000007,
+    "blocks_per_sm": 1,
+    "weight_bytes": 3422552064,
+    "param_bytes": 3422752768,
+    "barriers": 120,
+    "jobs": 121,
+    "kernel_lines": 607,
+    "wpr": {
+     "qkv": 1,
+     "o": 2,
+     "gu": 1,
+     "d": 2,
+     "lm": 1
+    }
+   },
+   "judge": {
+    "positions": 53,
+    "same_next_token": 53,
+    "worst_rel_error": 2.4380524337175302e-06,
+    "smallest_ref_margin": 0.2355022430419922,
+    "passed": true,
+    "wide_same": 53,
+    "wide_err": 2.5713432023621863e-06
+   },
+   "judge_wide": {
+    "positions": 53,
+    "same_next_token": 53,
+    "worst_rel_error": 2.5713432023621863e-06,
+    "smallest_ref_margin": 0.2355022430419922,
+    "passed": true
+   },
+   "time": {
+    "complete_call_us": 1519.0040000003792,
+    "pipelined_call_us": 1558.9159800000018,
+    "kernel_event_us": 1584.127962589264,
+    "launch_count": 1,
+    "samples": 100,
+    "floor_us": 1021.7172441791046,
+    "pct_of_limit": 65.54023804279069
+   },
+   "repeats": [
+    1560.3870899999706,
+    1561.026529999978
+   ],
+   "contexts": {}
+  }
+ ],
+ "reference": {
+  "prompt": "The capital of France is",
+  "tokens": 53,
+  "text": "The capital of France is Paris.\nThe capital of France is Paris.\nThe capital of France is Paris.\nThe capital of France is Paris.\nThe capital of France is Paris.\nThe capital of France is Paris.\nThe capital of France is"
+ }
+}

@@ -1,0 +1,578 @@
+Loading weights:   0%|          | 0/272 [00:00<?, ?it/s]Loading weights:  83%|████████▎ | 225/272 [00:00<00:00, 2246.09it/s]Loading weights: 100%|██████████| 272/272 [00:00<00:00, 2258.39it/s]
+/usr/local/lib/python3.13/site-packages/torch/nn/modules/module.py:1794: FutureWarning: `past_key_values` is deprecated and will be removed in version 5.40.0 for `LlamaForCausalLM.forward`. Use `cache` instead.
+  return forward_call(*args, **kwargs)
+/usr/local/lib/python3.13/site-packages/torch/_dynamo/guards.py:1464: RuntimeWarning: Guards may run slower on Python 3.13.0. Consider upgrading to Python 3.13.1+.
+  warnings.warn(
+{
+  "model": "HuggingFaceTB/SmolLM-135M",
+  "mode": "decode",
+  "attention": "eager",
+  "prompt_tokens": null,
+  "context": 0,
+  "capacity": 94,
+  "batch": 1,
+  "argmax": false,
+  "cudnn_sdp_enabled": true,
+  "hoist_params": false,
+  "hoisted_nodes": 0,
+  "post_grad_sha256": "4f0556b70be9fa39901a2c85500448e5746314f89b935c9fdb204738efb992ba",
+  "workers": 132,
+  "phases": 375,
+  "barrier_intervals": 92,
+  "timed_total_us": 619.616,
+  "trailing_phases_untimed": 32,
+  "gemm_phases_by_tile_count": {
+    "24": 30,
+    "768": 1
+  },
+  "categories": [
+    {
+      "category": "gemv_r8_epilogue [gemm_epilogue]",
+      "phases": 60,
+      "us": 352.04311700212736
+    },
+    {
+      "category": "gemv_r8",
+      "phases": 90,
+      "us": 154.60175044031965
+    },
+    {
+      "category": "g0_range_swapab_16x64_paired_epilogue (tensor-core GEMM)",
+      "phases": 30,
+      "us": 60.909525773195874
+    },
+    {
+      "category": "attention_stateful_decode_rows [attention_prologue]",
+      "phases": 30,
+      "us": 21.16431746031746
+    },
+    {
+      "category": "generic_reduction [rms_norm]",
+      "phases": 60,
+      "us": 4.157555309420352
+    },
+    {
+      "category": "generic_gather [embedding]",
+      "phases": 1,
+      "us": 1.768
+    },
+    {
+      "category": "generic_elementwise_fused",
+      "phases": 3,
+      "us": 0.6423619047619048
+    },
+    {
+      "category": "generic_elementwise [mul]",
+      "phases": 1,
+      "us": 0.37721212121212117
+    },
+    {
+      "category": "generic_elementwise [add_5]",
+      "phases": 1,
+      "us": 0.37721212121212117
+    },
+    {
+      "category": "generic_elementwise [add]",
+      "phases": 1,
+      "us": 0.37721212121212117
+    },
+    {
+      "category": "generic_elementwise [add_15]",
+      "phases": 1,
+      "us": 0.37721212121212117
+    },
+    {
+      "category": "generic_elementwise [add_25]",
+      "phases": 1,
+      "us": 0.37721212121212117
+    },
+    {
+      "category": "generic_elementwise [add_35]",
+      "phases": 1,
+      "us": 0.37721212121212117
+    },
+    {
+      "category": "generic_elementwise [add_45]",
+      "phases": 1,
+      "us": 0.37721212121212117
+    },
+    {
+      "category": "generic_elementwise [add_55]",
+      "phases": 1,
+      "us": 0.37721212121212117
+    },
+    {
+      "category": "generic_elementwise [add_65]",
+      "phases": 1,
+      "us": 0.37721212121212117
+    },
+    {
+      "category": "generic_elementwise [add_75]",
+      "phases": 1,
+      "us": 0.37721212121212117
+    },
+    {
+      "category": "generic_elementwise [add_85]",
+      "phases": 1,
+      "us": 0.37721212121212117
+    },
+    {
+      "category": "generic_elementwise [add_95]",
+      "phases": 1,
+      "us": 0.37721212121212117
+    },
+    {
+      "category": "generic_elementwise [add_105]",
+      "phases": 1,
+      "us": 0.37721212121212117
+    },
+    {
+      "category": "generic_elementwise [add_115]",
+      "phases": 1,
+      "us": 0.37721212121212117
+    },
+    {
+      "category": "generic_elementwise [add_125]",
+      "phases": 1,
+      "us": 0.37721212121212117
+    },
+    {
+      "category": "generic_elementwise [add_135]",
+      "phases": 1,
+      "us": 0.37721212121212117
+    },
+    {
+      "category": "generic_elementwise [add_145]",
+      "phases": 1,
+      "us": 0.37721212121212117
+    },
+    {
+      "category": "generic_elementwise [add_155]",
+      "phases": 1,
+      "us": 0.37721212121212117
+    },
+    {
+      "category": "generic_elementwise [add_165]",
+      "phases": 1,
+      "us": 0.37721212121212117
+    },
+    {
+      "category": "generic_elementwise [add_175]",
+      "phases": 1,
+      "us": 0.37721212121212117
+    },
+    {
+      "category": "generic_elementwise [add_185]",
+      "phases": 1,
+      "us": 0.37721212121212117
+    },
+    {
+      "category": "generic_elementwise [add_195]",
+      "phases": 1,
+      "us": 0.37721212121212117
+    },
+    {
+      "category": "generic_elementwise [add_205]",
+      "phases": 1,
+      "us": 0.37721212121212117
+    },
+    {
+      "category": "generic_elementwise [add_215]",
+      "phases": 1,
+      "us": 0.37721212121212117
+    },
+    {
+      "category": "generic_elementwise [add_225]",
+      "phases": 1,
+      "us": 0.37721212121212117
+    },
+    {
+      "category": "generic_elementwise [add_235]",
+      "phases": 1,
+      "us": 0.37721212121212117
+    },
+    {
+      "category": "generic_elementwise [add_245]",
+      "phases": 1,
+      "us": 0.37721212121212117
+    },
+    {
+      "category": "generic_elementwise [add_255]",
+      "phases": 1,
+      "us": 0.37721212121212117
+    },
+    {
+      "category": "generic_elementwise [add_265]",
+      "phases": 1,
+      "us": 0.37721212121212117
+    },
+    {
+      "category": "generic_elementwise [add_275]",
+      "phases": 1,
+      "us": 0.37721212121212117
+    },
+    {
+      "category": "generic_elementwise [add_285]",
+      "phases": 1,
+      "us": 0.37721212121212117
+    },
+    {
+      "category": "generic_elementwise [add_295]",
+      "phases": 1,
+      "us": 0.37721212121212117
+    },
+    {
+      "category": "generic_elementwise [add_6]",
+      "phases": 1,
+      "us": 0.3536
+    },
+    {
+      "category": "generic_elementwise [add_16]",
+      "phases": 1,
+      "us": 0.3536
+    },
+    {
+      "category": "generic_elementwise [add_26]",
+      "phases": 1,
+      "us": 0.3536
+    },
+    {
+      "category": "generic_elementwise [add_36]",
+      "phases": 1,
+      "us": 0.3536
+    },
+    {
+      "category": "generic_elementwise [add_46]",
+      "phases": 1,
+      "us": 0.3536
+    },
+    {
+      "category": "generic_elementwise [add_56]",
+      "phases": 1,
+      "us": 0.3536
+    },
+    {
+      "category": "generic_elementwise [add_66]",
+      "phases": 1,
+      "us": 0.3536
+    },
+    {
+      "category": "generic_elementwise [add_76]",
+      "phases": 1,
+      "us": 0.3536
+    },
+    {
+      "category": "generic_elementwise [add_86]",
+      "phases": 1,
+      "us": 0.3536
+    },
+    {
+      "category": "generic_elementwise [add_96]",
+      "phases": 1,
+      "us": 0.3536
+    },
+    {
+      "category": "generic_elementwise [add_106]",
+      "phases": 1,
+      "us": 0.3536
+    },
+    {
+      "category": "generic_elementwise [add_116]",
+      "phases": 1,
+      "us": 0.3536
+    },
+    {
+      "category": "generic_elementwise [add_126]",
+      "phases": 1,
+      "us": 0.3536
+    },
+    {
+      "category": "generic_elementwise [add_136]",
+      "phases": 1,
+      "us": 0.3536
+    },
+    {
+      "category": "generic_elementwise [add_146]",
+      "phases": 1,
+      "us": 0.3536
+    },
+    {
+      "category": "generic_elementwise [add_156]",
+      "phases": 1,
+      "us": 0.3536
+    },
+    {
+      "category": "generic_elementwise [add_166]",
+      "phases": 1,
+      "us": 0.3536
+    },
+    {
+      "category": "generic_elementwise [add_176]",
+      "phases": 1,
+      "us": 0.3536
+    },
+    {
+      "category": "generic_elementwise [add_186]",
+      "phases": 1,
+      "us": 0.3536
+    },
+    {
+      "category": "generic_elementwise [add_196]",
+      "phases": 1,
+      "us": 0.3536
+    },
+    {
+      "category": "generic_elementwise [add_206]",
+      "phases": 1,
+      "us": 0.3536
+    },
+    {
+      "category": "generic_elementwise [add_216]",
+      "phases": 1,
+      "us": 0.3536
+    },
+    {
+      "category": "generic_elementwise [add_226]",
+      "phases": 1,
+      "us": 0.3536
+    },
+    {
+      "category": "generic_elementwise [add_236]",
+      "phases": 1,
+      "us": 0.3536
+    },
+    {
+      "category": "generic_elementwise [add_246]",
+      "phases": 1,
+      "us": 0.3536
+    },
+    {
+      "category": "generic_elementwise [add_256]",
+      "phases": 1,
+      "us": 0.3536
+    },
+    {
+      "category": "generic_elementwise [add_266]",
+      "phases": 1,
+      "us": 0.3536
+    },
+    {
+      "category": "generic_elementwise [add_276]",
+      "phases": 1,
+      "us": 0.3536
+    },
+    {
+      "category": "generic_elementwise [add_286]",
+      "phases": 1,
+      "us": 0.3536
+    },
+    {
+      "category": "generic_elementwise [add_296]",
+      "phases": 1,
+      "us": 0.3536
+    },
+    {
+      "category": "generic_elementwise [convert_element_type]",
+      "phases": 1,
+      "us": 0.3536
+    },
+    {
+      "category": "generic_elementwise [iota_4]",
+      "phases": 1,
+      "us": 0.3536
+    },
+    {
+      "category": "generic_elementwise [full]",
+      "phases": 1,
+      "us": 0.3536
+    },
+    {
+      "category": "generic_elementwise [scalar_tensor]",
+      "phases": 1,
+      "us": 0.3536
+    },
+    {
+      "category": "generic_elementwise [where]",
+      "phases": 1,
+      "us": 0.1443809523809524
+    },
+    {
+      "category": "generic_copy [clone]",
+      "phases": 1,
+      "us": 0.04590163934426229
+    },
+    {
+      "category": "generic_elementwise",
+      "phases": 1,
+      "us": 0.04590163934426229
+    }
+  ],
+  "slowest_intervals": [
+    {
+      "us": 14.144,
+      "phases": [
+        "generic_elementwise_fused tiles=1",
+        "generic_elementwise [add_6] tiles=1",
+        "generic_elementwise [add_16] tiles=1",
+        "generic_elementwise [add_26] tiles=1",
+        "generic_elementwise [add_36] tiles=1",
+        "generic_elementwise [add_46] tiles=1",
+        "generic_elementwise [add_56] tiles=1",
+        "generic_elementwise [add_66] tiles=1",
+        "generic_elementwise [add_76] tiles=1",
+        "generic_elementwise [add_86] tiles=1",
+        "generic_elementwise [add_96] tiles=1",
+        "generic_elementwise [add_106] tiles=1",
+        "generic_elementwise [add_116] tiles=1",
+        "generic_elementwise [add_126] tiles=1",
+        "generic_elementwise [add_136] tiles=1",
+        "generic_elementwise [add_146] tiles=1",
+        "generic_elementwise [add_156] tiles=1",
+        "generic_elementwise [add_166] tiles=1",
+        "generic_elementwise [add_176] tiles=1",
+        "generic_elementwise [add_186] tiles=1",
+        "generic_elementwise [add_196] tiles=1",
+        "generic_elementwise [add_206] tiles=1",
+        "generic_elementwise [add_216] tiles=1",
+        "generic_elementwise [add_226] tiles=1",
+        "generic_elementwise [add_236] tiles=1",
+        "generic_elementwise [add_246] tiles=1",
+        "generic_elementwise [add_256] tiles=1",
+        "generic_elementwise [add_266] tiles=1",
+        "generic_elementwise [add_276] tiles=1",
+        "generic_elementwise [add_286] tiles=1",
+        "generic_elementwise [add_296] tiles=1",
+        "generic_gather [embedding] tiles=5",
+        "generic_elementwise [convert_element_type] tiles=1",
+        "generic_elementwise [iota_4] tiles=1",
+        "generic_elementwise [full] tiles=1",
+        "generic_elementwise [scalar_tensor] tiles=1"
+      ]
+    },
+    {
+      "us": 12.576,
+      "phases": [
+        "generic_reduction [rms_norm] tiles=1",
+        "g0_range_swapab_16x64_paired_epilogue (tensor-core GEMM) tiles=24",
+        "gemv_r8_epilogue [gemm_epilogue] tiles=72"
+      ]
+    },
+    {
+      "us": 12.448,
+      "phases": [
+        "generic_reduction [rms_norm] tiles=1",
+        "generic_elementwise [mul] tiles=1",
+        "generic_elementwise [add_5] tiles=1",
+        "generic_elementwise [add] tiles=1",
+        "generic_elementwise [add_15] tiles=1",
+        "generic_elementwise [add_25] tiles=1",
+        "generic_elementwise [add_35] tiles=1",
+        "generic_elementwise [add_45] tiles=1",
+        "generic_elementwise [add_55] tiles=1",
+        "generic_elementwise [add_65] tiles=1",
+        "generic_elementwise [add_75] tiles=1",
+        "generic_elementwise [add_85] tiles=1",
+        "generic_elementwise [add_95] tiles=1",
+        "generic_elementwise [add_105] tiles=1",
+        "generic_elementwise [add_115] tiles=1",
+        "generic_elementwise [add_125] tiles=1",
+        "generic_elementwise [add_135] tiles=1",
+        "generic_elementwise [add_145] tiles=1",
+        "generic_elementwise [add_155] tiles=1",
+        "generic_elementwise [add_165] tiles=1",
+        "generic_elementwise [add_175] tiles=1",
+        "generic_elementwise [add_185] tiles=1",
+        "generic_elementwise [add_195] tiles=1",
+        "generic_elementwise [add_205] tiles=1",
+        "generic_elementwise [add_215] tiles=1",
+        "generic_elementwise [add_225] tiles=1",
+        "generic_elementwise [add_235] tiles=1",
+        "generic_elementwise [add_245] tiles=1",
+        "generic_elementwise [add_255] tiles=1",
+        "generic_elementwise [add_265] tiles=1",
+        "generic_elementwise [add_275] tiles=1",
+        "generic_elementwise [add_285] tiles=1",
+        "generic_elementwise [add_295] tiles=1"
+      ]
+    },
+    {
+      "us": 12.128,
+      "phases": [
+        "generic_elementwise_fused tiles=1",
+        "generic_elementwise_fused tiles=1",
+        "generic_elementwise [where] tiles=1",
+        "attention_stateful_decode_rows [attention_prologue] tiles=9",
+        "gemv_r8_epilogue [gemm_epilogue] tiles=72"
+      ]
+    },
+    {
+      "us": 8.608,
+      "phases": [
+        "generic_reduction [rms_norm] tiles=1",
+        "g0_range_swapab_16x64_paired_epilogue (tensor-core GEMM) tiles=24",
+        "gemv_r8_epilogue [gemm_epilogue] tiles=72"
+      ]
+    },
+    {
+      "us": 8.352,
+      "phases": [
+        "generic_reduction [rms_norm] tiles=1",
+        "g0_range_swapab_16x64_paired_epilogue (tensor-core GEMM) tiles=24",
+        "gemv_r8_epilogue [gemm_epilogue] tiles=72"
+      ]
+    },
+    {
+      "us": 8.288,
+      "phases": [
+        "generic_reduction [rms_norm] tiles=1",
+        "g0_range_swapab_16x64_paired_epilogue (tensor-core GEMM) tiles=24",
+        "gemv_r8_epilogue [gemm_epilogue] tiles=72"
+      ]
+    },
+    {
+      "us": 8.224,
+      "phases": [
+        "generic_reduction [rms_norm] tiles=1",
+        "g0_range_swapab_16x64_paired_epilogue (tensor-core GEMM) tiles=24",
+        "gemv_r8_epilogue [gemm_epilogue] tiles=72"
+      ]
+    },
+    {
+      "us": 8.192,
+      "phases": [
+        "generic_reduction [rms_norm] tiles=1",
+        "g0_range_swapab_16x64_paired_epilogue (tensor-core GEMM) tiles=24",
+        "gemv_r8_epilogue [gemm_epilogue] tiles=72"
+      ]
+    },
+    {
+      "us": 8.16,
+      "phases": [
+        "generic_reduction [rms_norm] tiles=1",
+        "g0_range_swapab_16x64_paired_epilogue (tensor-core GEMM) tiles=24",
+        "gemv_r8_epilogue [gemm_epilogue] tiles=72"
+      ]
+    },
+    {
+      "us": 8.16,
+      "phases": [
+        "generic_reduction [rms_norm] tiles=1",
+        "g0_range_swapab_16x64_paired_epilogue (tensor-core GEMM) tiles=24",
+        "gemv_r8_epilogue [gemm_epilogue] tiles=72"
+      ]
+    },
+    {
+      "us": 8.16,
+      "phases": [
+        "generic_reduction [rms_norm] tiles=1",
+        "g0_range_swapab_16x64_paired_epilogue (tensor-core GEMM) tiles=24",
+        "gemv_r8_epilogue [gemm_epilogue] tiles=72"
+      ]
+    }
+  ],
+  "resources": {
+    "registers": 152,
+    "local_bytes": 32,
+    "code_bytes": 172616
+  }
+}

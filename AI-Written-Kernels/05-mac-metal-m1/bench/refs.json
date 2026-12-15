@@ -1,0 +1,20 @@
+{
+ "pytorch_cpu_tps": 27.87,
+ "pytorch_cpu_tps_per_prompt": [
+  17.18,
+  27.12,
+  35.31,
+  31.89
+ ],
+ "pytorch_cpu_note": "transformers 4.49, torch 2.10, float32, CPU, 4 threads, warm-up run first; mean over the 4 prompts of 63 decode steps each",
+ "llamacpp_tps": 132.2,
+ "bandwidth_limit_tps": 223.2,
+ "measured_GBps": 60.03,
+ "measured_note": "median of 25 runs of a float4 copy kernel over 128 MB (bytes read + written); a float4 read-only kernel gave 60.48 GB/s",
+ "bytes_per_token": 268959744,
+ "bytes_note": "fp16 weights read once per decode step: 30 layers x (q,k,v,o,gate,up,down) + the tied LM head; the KV cache adds under 1%",
+ "theoretical_GBps": 68.26,
+ "theoretical_limit_tps": 253.8,
+ "best_kernel_GBps_lm_head": 64.9,
+ "llamacpp_note": "llama.cpp 7de1119 built from source with Metal, F16 GGUF, llama-bench tg64, mean of 2 x 10 reps interleaved with our engine (ours 165.6 in the same session); bench/llamacpp.json"
+}

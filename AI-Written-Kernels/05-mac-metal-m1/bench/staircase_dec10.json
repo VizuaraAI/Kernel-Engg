@@ -1,0 +1,112 @@
+{
+ "ts": "2026-12-10T19:15:43+0530",
+ "therm": "Note: No thermal warning level has been recorded | Note: No performance warning level has been recorded | Note: No CPU power status has been recorded",
+ "configs": [
+  {
+   "name": "v0: k00_plain, CPU waits each token",
+   "kernel": "kernels/k00_plain.metal",
+   "flags": [
+    "--sync"
+   ],
+   "tps_median": 32.623,
+   "tps_runs": [
+    32.564,
+    32.623,
+    33.009
+   ],
+   "tps_gpu_median": 33.714,
+   "all_exact": true
+  },
+  {
+   "name": "k01_simd_row",
+   "kernel": "kernels/k01_simd_row.metal",
+   "flags": [
+    "--sync"
+   ],
+   "tps_median": 121.416,
+   "tps_runs": [
+    118.784,
+    121.416,
+    131.064
+   ],
+   "tps_gpu_median": 132.525,
+   "all_exact": true
+  },
+  {
+   "name": "k02_half4",
+   "kernel": "kernels/k02_half4.metal",
+   "flags": [
+    "--sync"
+   ],
+   "tps_median": 143.152,
+   "tps_runs": [
+    140.661,
+    143.152,
+    152.26
+   ],
+   "tps_gpu_median": 156.983,
+   "all_exact": true
+  },
+  {
+   "name": "k03_unroll_k",
+   "kernel": "kernels/k03_unroll_k.metal",
+   "flags": [
+    "--sync"
+   ],
+   "tps_median": 154.585,
+   "tps_runs": [
+    154.441,
+    154.585,
+    155.782
+   ],
+   "tps_gpu_median": 172.546,
+   "all_exact": true
+  },
+  {
+   "name": "k03 + one-token lookahead (final)",
+   "kernel": "kernels/k03_unroll_k.metal",
+   "flags": [
+    "--lookahead"
+   ],
+   "tps_median": 173.693,
+   "tps_runs": [
+    167.401,
+    173.693,
+    177.96
+   ],
+   "tps_gpu_median": 175.081,
+   "all_exact": true
+  },
+  {
+   "name": "info: + fused qkv/gate-up (not promoted)",
+   "kernel": "kernels/k03_unroll_k.metal",
+   "flags": [
+    "--lookahead",
+    "--fuse"
+   ],
+   "tps_median": 174.603,
+   "tps_runs": [
+    174.454,
+    174.603,
+    184.898
+   ],
+   "tps_gpu_median": 176.992,
+   "all_exact": true
+  },
+  {
+   "name": "info: k03, all steps queued, no per-token wait",
+   "kernel": "kernels/k03_unroll_k.metal",
+   "flags": [
+    "--nosync"
+   ],
+   "tps_median": 174.957,
+   "tps_runs": [
+    158.359,
+    174.957,
+    177.969
+   ],
+   "tps_gpu_median": 176.464,
+   "all_exact": true
+  }
+ ]
+}

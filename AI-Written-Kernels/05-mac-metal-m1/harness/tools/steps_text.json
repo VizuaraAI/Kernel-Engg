@@ -1,0 +1,126 @@
+{
+ "kernels/k01_simd_row.metal": {
+  "name": "One SIMD-group per row",
+  "what": "32 threads now share each output row: neighbouring threads read neighbouring weights, and simd_sum adds their 32 partial sums.",
+  "why": "In v0 each thread walked its own row, so at any moment the 32 threads of a SIMD-group touched 32 addresses about 1 KB apart. Reads were scattered and the kernel reached only 4 to 13 GB/s.",
+  "kind": "knob",
+  "diff": [
+   [
+    "-",
+    "for (uint k = 0; k < K; k++) acc += float(w[k]) * x[k];"
+   ],
+   [
+    "+",
+    "uint row = tg * 4 + sg;"
+   ],
+   [
+    "+",
+    "for (uint k = ln; k < K; k += 32) acc += float(w[k]) * x[k];"
+   ],
+   [
+    "+",
+    "acc = simd_sum(acc);"
+   ],
+   [
+    "-",
+    "y[row] = acc;"
+   ],
+   [
+    "+",
+    "if (ln == 0) y[row] = acc;"
+   ]
+  ]
+ },
+ "kernels/k02_half4.metal": {
+  "name": "Four weights per load (half4)",
+  "what": "Each thread loads four fp16 weights at once as a half4, with the matching float4 of x, and adds them with one dot.",
+  "why": "Each SIMD-group step now moves 256 bytes of weights instead of 64, so there are 4 times fewer load instructions for the same bytes.",
+  "kind": "knob",
+  "diff": [
+   [
+    "-",
+    "device const half* w = W + (ulong)row * K;"
+   ],
+   [
+    "+",
+    "device const half4* w = (device const half4*)(W + (ulong)row * K);"
+   ],
+   [
+    "+",
+    "device const float4* x4 = (device const float4*)x;"
+   ],
+   [
+    "-",
+    "for (uint k = ln; k < K; k += 32) acc += float(w[k]) * x[k];"
+   ],
+   [
+    "+",
+    "for (uint k = ln; k < K4; k += 32) acc += dot(float4(w[k]), x4[k]);"
+   ]
+  ]
+ },
+ "kernels/k03_unroll_k.metal": {
+  "name": "Fully unrolled rows for K = 576 and 1536",
+  "what": "The loop over a row is unrolled at compile time for the two row lengths the model has, so every thread issues all of its loads (5 or 12) before it adds anything.",
+  "why": "With a loop the GPU waits on one load per trip; with all loads issued up front more bytes are in flight per thread, which is what a memory-bound kernel needs.",
+  "kind": "knob",
+  "diff": [
+   [
+    "+",
+    "template <uint K4>"
+   ],
+   [
+    "+",
+    "inline float rowdot(device const half4* w, device const float4* x4, uint ln) {"
+   ],
+   [
+    "+",
+    "#pragma unroll"
+   ],
+   [
+    "+",
+    "a[i] = (k < K4) ? dot(float4(w[k]), x4[k]) : 0.0f;"
+   ],
+   [
+    "-",
+    "for (uint k = ln; k < K4; k += 32) acc += dot(float4(w[k]), x4[k]);"
+   ],
+   [
+    "+",
+    "if (K == 576) acc = rowdot<144>(w, x4, ln);"
+   ],
+   [
+    "+",
+    "else if (K == 1536) acc = rowdot<384>(w, x4, ln);"
+   ]
+  ]
+ },
+ "E1": {
+  "name": "One-token lookahead (engine)",
+  "what": "The host encodes and commits step t+1 before it waits for token t. The next token id stays on the GPU (argmax writes it, embed reads it), so the result is identical; the CPU still sees each token, one step later.",
+  "why": "Before, the GPU sat idle while the CPU encoded the next 424 dispatches (about 0.8 ms a token). Apple's Metal Best Practices Guide warns about CPU-GPU sync stalls, and MacPaw (arXiv 2610.31479, Oct 2026) measured 6.04 ms vs 6.53 ms per token from the same overlap in mlx-lm.",
+  "kind": "port",
+  "diff": [
+   [
+    "-",
+    "if (sync || (refLogits && ndone < nref)) {"
+   ],
+   [
+    "+",
+    "if (sync == 2 && !checking) {"
+   ],
+   [
+    "+",
+    "if (prev) { [prev waitUntilCompleted]; volatile int t = tok[pos]; (void)t; }"
+   ],
+   [
+    "+",
+    "} else if (sync || checking) {"
+   ],
+   [
+    "+",
+    "prev = cb;"
+   ]
+  ]
+ }
+}

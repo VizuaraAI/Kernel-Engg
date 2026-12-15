@@ -1,0 +1,63 @@
+[
+ {
+  "name": "v0: k00_plain, CPU waits each token",
+  "kernel": "kernels/k00_plain.metal",
+  "flags": [
+   "--sync"
+  ]
+ },
+ {
+  "name": "k01_simd_row",
+  "kernel": "kernels/k01_simd_row.metal",
+  "flags": [
+   "--sync"
+  ]
+ },
+ {
+  "name": "k02_half4",
+  "kernel": "kernels/k02_half4.metal",
+  "flags": [
+   "--sync"
+  ]
+ },
+ {
+  "name": "k03_unroll_k",
+  "kernel": "kernels/k03_unroll_k.metal",
+  "flags": [
+   "--sync"
+  ]
+ },
+ {
+  "name": "k03 + one-token lookahead (E1)",
+  "kernel": "kernels/k03_unroll_k.metal",
+  "flags": [
+   "--lookahead"
+  ]
+ },
+ {
+  "name": "+ fused q|k|v (metalSPARSE)",
+  "kernel": "kernels/k03_unroll_k.metal",
+  "flags": [
+   "--lookahead",
+   "--fuse-qkv"
+  ]
+ },
+ {
+  "name": "info: + fused gate/up GLU (llama.cpp 5e2a182) (not promoted)",
+  "kernel": "kernels/k03_unroll_k.metal",
+  "flags": [
+   "--lookahead",
+   "--fuse-qkv",
+   "--fuse-glu"
+  ]
+ },
+ {
+  "name": "info: + matvec-store residual add (llama.cpp MUL_MAT_ADD) (not promoted)",
+  "kernel": "kernels/k03_unroll_k.metal",
+  "flags": [
+   "--lookahead",
+   "--fuse-qkv",
+   "--fuse-add"
+  ]
+ }
+]

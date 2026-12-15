@@ -1,0 +1,20 @@
+[
+ {"name": "aa",          "x": {"name": "ctrl",   "kernel": "byo_kernel.cu",  "define": ["OPT=15","UNROLL=2","DOT=1","TAG=ctrl"]},
+                         "y": {"name": "ctrl2",  "kernel": "byo_kernel.cu",  "define": ["OPT=15","UNROLL=2","DOT=1","TAG=aa"]}},
+ {"name": "pdl1",        "x": {"name": "ctrl",   "kernel": "byo_kernel.cu",  "define": ["OPT=15","UNROLL=2","DOT=1","TAG=ctrl"]},
+                         "y": {"name": "pdl1",   "kernel": "cands/pdl.cu",   "define": ["OPT=15","UNROLL=2","DOT=1","PDL=1","TAG=pdl1"]}},
+ {"name": "pdl2",        "x": {"name": "ctrl",   "kernel": "byo_kernel.cu",  "define": ["OPT=15","UNROLL=2","DOT=1","TAG=ctrl"]},
+                         "y": {"name": "pdl2",   "kernel": "cands/pdl.cu",   "define": ["OPT=15","UNROLL=2","DOT=1","PDL=2","TAG=pdl2"]}},
+ {"name": "pf",          "x": {"name": "ctrl",   "kernel": "byo_kernel.cu",  "define": ["OPT=15","UNROLL=2","DOT=1","TAG=ctrl"]},
+                         "y": {"name": "pf",     "kernel": "cands/pf.cu",    "define": ["OPT=15","UNROLL=2","DOT=1","PF=1","TAG=pf"]}},
+ {"name": "relacq",      "x": {"name": "ctrl",   "kernel": "byo_kernel.cu",  "define": ["OPT=15","UNROLL=2","DOT=1","TAG=ctrl"]},
+                         "y": {"name": "relacq", "kernel": "cands/relacq.cu","define": ["OPT=15","UNROLL=2","DOT=1","RELACQ=1","TAG=rq"]}},
+ {"name": "pdl2_then_pf","x": {"name": "pdl2",   "kernel": "cands/pdl.cu",   "define": ["OPT=15","UNROLL=2","DOT=1","PDL=2","TAG=pdl2"]},
+                         "y": {"name": "combo2", "kernel": "cands/pdl_pf.cu","define": ["OPT=15","UNROLL=2","DOT=1","PDL=2","PF=1","TAG=c2"]}},
+ {"name": "combo2_total","x": {"name": "ctrl",   "kernel": "byo_kernel.cu",  "define": ["OPT=15","UNROLL=2","DOT=1","TAG=ctrl"]},
+                         "y": {"name": "combo2", "kernel": "cands/pdl_pf.cu","define": ["OPT=15","UNROLL=2","DOT=1","PDL=2","PF=1","TAG=c2"]}},
+ {"name": "then_relacq", "x": {"name": "combo2", "kernel": "cands/pdl_pf.cu","define": ["OPT=15","UNROLL=2","DOT=1","PDL=2","PF=1","TAG=c2"]},
+                         "y": {"name": "combo3", "kernel": "cands/pdl_pf.cu","define": ["OPT=15","UNROLL=2","DOT=1","PDL=2","PF=1","RELACQ=1","TAG=c3"]}},
+ {"name": "combo3_total","x": {"name": "ctrl",   "kernel": "byo_kernel.cu",  "define": ["OPT=15","UNROLL=2","DOT=1","TAG=ctrl"]},
+                         "y": {"name": "combo3", "kernel": "cands/pdl_pf.cu","define": ["OPT=15","UNROLL=2","DOT=1","PDL=2","PF=1","RELACQ=1","TAG=c3"]}}
+]

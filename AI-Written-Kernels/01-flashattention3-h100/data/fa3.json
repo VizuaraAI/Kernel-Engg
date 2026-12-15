@@ -1,0 +1,1325 @@
+{
+ "demo": "fa3",
+ "title": "Beat FlashAttention-3 on H100",
+ "metric": "speed-up vs FlashAttention-3 3.0.1 (geomean of 8 shapes, H100, judge j6)",
+ "baseline": 1.0,
+ "hardware": "1x H100 on Modal",
+ "dates": "19-20 Nov 2026",
+ "steps": [
+  {
+   "t": "2026-11-19 15:32:03",
+   "name": "c01_selfreset",
+   "score": 1.0046,
+   "total": 1.0046,
+   "change": "Causal: scheduler counter resets itself; no per-call fill kernel",
+   "what": "Causal path: the dynamic scheduler's tile counter resets itself at the end of each launch, so the per-call allocation and fill kernel disappear",
+   "kind": "port",
+   "audit": "FA4 made its counter self-reset in PR #3086 (8 Nov 2026); here brought to FA3's causal path",
+   "source": "agent",
+   "loop": "inner",
+   "diff_lines": 54,
+   "diff_excerpt": "+#include <cuda_runtime_api.h>\n+#include <map>\n+#include <mutex>\n+#include <utility>\n+inline int* flash_persistent_tile_count_semaphore(cudaStream_t stream) {\n+    static std::mutex mtx;\n+    static auto* table = new std::map<std::pair<int, cudaStream_t>, int*>();\n+    int device = 0;\n+    if (cudaGetDevice(&device) != cudaSuccess) { return nullptr; }\n+    std::lock_guard<std::mutex> lock(mtx);\n+    auto const key = std::make_pair(device, stream);\n+    auto it = table->find(key);\n+    if (it != table->end()) { return it->second; }\n+    void* ptr = nullptr;"
+  },
+  {
+   "t": "2026-11-19 15:34:58",
+   "name": "c02_boundary",
+   "score": 1.0035,
+   "total": 1.0081,
+   "change": "Non-causal: first QK^T of a tile joins the ping-pong hand-off; earlier K load and Q release",
+   "what": "Non-causal tile boundary: first QK^T of each work tile under the ping-pong barrier, K of the second key block requested before the O-store wait, query-empty signalled right after the last QK^T",
+   "kind": "port+new",
+   "audit": "first part restores FA3's 2024 behaviour; the earlier K load and Q release were not found published",
+   "source": "agent",
+   "loop": "inner",
+   "diff_lines": 47,
+   "diff_excerpt": "+    static constexpr bool BoundaryTuned = IntraWGOverlap && !Is_causal && !Is_local && !HasQv && !LargeHeadDimV && !RescaleOBeforeGemm;\n+    static constexpr bool PingPongFirstQK = BoundaryTuned && UseSchedulerBarrier;\n+    static constexpr bool DecoupleBoundary = BoundaryTuned && !Transpose_V && Use_TMA_KV && Use_TMA_Q && !AppendKV && !PagedKVNonTMA;\n-        shared_storage.pipelines.barrier_O.wait((work_idx + 1) % 2);\n+        int n_block_prev = n_block;\n+        if constexpr (DecoupleBoundary) {\n+            PipelineState smem_pipe_write_v0 = smem_pipe_write;  // V(first block) uses the stage of K(first block)\n+            bool const has_second_block = n_block - 1 >= n_block_min;\n+            if (has_second_block) {\n+                ++smem_pipe_write;\n+                if (should_load_KV) {\n+                    paged_kv_manager.load_page_table_TMA(n_block - 1);\n+                    load_K(n_block - 1, smem_pipe_write, cute::false_type{} /*Seqlenk_mask*/);\n+                }"
+  },
+  {
+   "t": "2026-11-19 20:58:20",
+   "name": "c03_cluster_rule",
+   "score": 1.0033,
+   "total": 1.0115,
+   "change": "Knob: FA3's cluster kernel only for long tiles with enough work per SM",
+   "what": "Knob: non-causal attention launches FA3's 2-block cluster kernel only when a work tile has at least 20 key blocks and the call has at least 6 work tiles per SM; otherwise FA3's own no-cluster kernel. Also: the persistent causal counter falls back to FA3's per-call tensor during CUDA graph capture (safety, no speed effect)",
+   "kind": "knob",
+   "audit": "picks between two kernels FA3 already has; four agents proposed it, the rule was fixed by a diagnostic race on 8 other shapes",
+   "source": "agent",
+   "loop": "inner",
+   "diff_lines": 10,
+   "diff_excerpt": "+    cudaStreamCaptureStatus capture_status = cudaStreamCaptureStatusNone;\n+    if (cudaStreamIsCapturing(stream, &capture_status) != cudaSuccess || capture_status != cudaStreamCaptureStatusNone) { return nullptr; }\n-                        CLUSTER_SWITCH(cutlass::ceil_div(params.seqlen_q * (!PackGQA ? 1 : params.h / params.h_k), kBlockM) % 2 == 0, Use_cluster, [&] {\n+                        static constexpr int kBlockN_cluster = Arch >= 90 ? std::get<1>(tile_size_fwd_sm90(kHeadDim, kHeadDimV, Is_causal, Is_local, sizeof(T) /*element_size*/, V_colmajor, PagedKVNonTMA, Has_softcap)) : 128;\n+                        static constexpr int kMinKeyBlocksForCluster = 20;\n+                        static constexpr long long kMinWorkTilesPerSMForCluster = 6;\n+                        long long const num_work_tiles = (long long)cutlass::ceil_div(params.seqlen_q * (!PackGQA ? 1 : params.h / params.h_k), kBlockM) * (!PackGQA ? params.h : params.h_k) * params.b;\n+                        bool const cluster_pays = cutlass::ceil_div(params.seqlen_k, kBlockN_cluster) >= kMinKeyBlocksForCluster\n+                            && num_work_tiles >= kMinWorkTilesPerSMForCluster * (params.num_sm > 0 ? params.num_sm : 1);\n+                        CLUSTER_SWITCH(cluster_pays && cutlass::ceil_div(params.seqlen_q * (!PackGQA ? 1 : params.h / params.h_k), kBlockM) % 2 == 0, Use_cluster, [&] {"
+  },
+  {
+   "t": "2026-11-19 21:03:30",
+   "name": "c04_handover",
+   "score": 1.003,
+   "total": 1.0146,
+   "change": "Causal: each warp group crosses the tile boundary on its own (two Q buffers)",
+   "what": "Causal: staggered hand-over between work tiles. Each consumer warp group crosses the tile boundary on its own: two Q buffers, the finished tile's output staged in its own Q buffer so no V load waits on the output store, the next tile index handed to each warp group separately, the epilogue run under the next tile's first QK^T",
+   "kind": "port+new",
+   "audit": "FA4 stages O in the Q buffer (2025) and FA3's 2024 code had the late store check; the two-buffer hand-off was not found published",
+   "source": "agent",
+   "loop": "inner",
+   "diff_lines": 234,
+   "diff_excerpt": "+    template <typename FrgTensorO, typename FrgTensorLSE, typename TiledMma>\n+    store_staged(Params const& params,\n+                 FrgTensorO& tOrO,\n+                 FrgTensorLSE const& lse,\n+                 Element* const smem_o_ptr,\n+                 cutlass::arch::ClusterBarrier& barrier_q_free,\n+                 cutlass::arch::ClusterBarrier& barrier_o_written,\n+                 cutlass::arch::ClusterBarrier& barrier_o_stored,\n+                 int const phase,\n+                 TiledMma tiled_mma,\n+                 int thread_idx,\n+                 cute::tuple<int32_t, int32_t, int32_t, int32_t> const& block_coord\n+                 ) {\n+        static_assert(Use_TMA_O && Use_smem && !Split && !Varlen && !PackGQA && !LargeHeadDimV && !FP8PermuteCol,"
+  },
+  {
+   "t": "2026-11-20 07:01:44",
+   "name": "c05_tie_nocluster",
+   "score": 1.0098,
+   "total": 1.0245,
+   "change": "Tied rescale (no-op fma delays rescale) + no cluster kernel where tied",
+   "what": "Tied rescale (one value-preserving fma per row delays the 32 O-rescale multiplies) in the non-causal no-cluster kernel, head dim 128, plus: where that kernel has the tie, the cluster kernel is no longer chosen (16-bit, d128, no softcap, no packed GQA). The tie alone measured x1.0025 (not promoted); the switch alone is a loss",
+   "kind": "port+new",
+   "audit": "tie: not found published, a compiler-ordering refinement; the cluster switch is a knob that only pays with the tie",
+   "source": "agent",
+   "loop": "inner",
+   "diff_lines": 49,
+   "diff_excerpt": "-                        bool const cluster_pays = cutlass::ceil_div(params.seqlen_k, kBlockN_cluster) >= kMinKeyBlocksForCluster\n+                        static constexpr bool kTiedRescaleKernel = sizeof(T) == 2 && kHeadDim == 128 && kHeadDimV == 128\n+                            && !Has_softcap && !PackGQA;\n+                        bool const cluster_pays = !kTiedRescaleKernel\n+                            && cutlass::ceil_div(params.seqlen_k, kBlockN_cluster) >= kMinKeyBlocksForCluster\n+    static constexpr bool TiedRescale = IntraWGOverlap && !RescaleOBeforeGemm && !HasQv && !LargeHeadDimV && !Is_FP8\n+        && MmaPV_is_RS && !Has_softcap && !Is_causal && !Is_local && CUTE_STATIC_V(size(ClusterShape{})) == 1\n+        && !Varlen && !Split && !PackGQA && !PagedKVNonTMA && !AppendKV\n+        && kHeadDim == 128 && kHeadDimV == 128;  // audit r3: only the measured head dimension\n-                softmax.template online_softmax</*Is_first=*/false, Check_inf>(tSrS);\n+                if constexpr (TiedRescale) {\n+                    softmax.template apply_exp2<Check_inf>(tSrS);\n+                } else {\n+                    softmax.template online_softmax</*Is_first=*/false, Check_inf>(tSrS);"
+  },
+  {
+   "t": "2026-11-20 08:17:05",
+   "name": "c06_relay",
+   "score": 1.0041,
+   "total": 1.0288,
+   "change": "Tail relay: last wave spread over all SMs as a second launch (Stream-K)",
+   "what": "Tail relay as a second launch (A5r4): the control's kernel runs the first q-1 waves, a relay kernel runs the last W+r tiles spread evenly over all SMs, cut tiles merged with FA3's split-KV rule; on only when the saving beats the measured cost by 12 steps. Audit r4 fixes applied",
+   "kind": "port",
+   "audit": "published: Stream-K hybrid with FA3's split-KV merge as the fix-up; the on/off rule is a knob",
+   "source": "agent",
+   "loop": "inner",
+   "diff_lines": 416,
+   "diff_excerpt": "+        if constexpr (!Split && !Is_causal && !Is_local) {\n+            if (split_idx != 0) {\n+                n_block_min = split_idx & 0xFFFF;\n+                n_block_max = int(reinterpret_cast<uint32_t const&>(split_idx) >> 16);\n+            }\n+        }\n+#include \"flash.h\"  // FlashTailWorkspace\n-    template <typename SharedStorage, typename FrgTensorO, typename FrgTensorLSE, typename TiledMma>\n+    template <bool TailMerge = false, typename SharedStorage, typename FrgTensorO, typename FrgTensorLSE, typename TiledMma>\n-          FrgTensorLSE const& lse,\n+          FrgTensorLSE const& lse_in,\n-          cute::tuple<int32_t, int32_t, int32_t, int32_t> const& block_coord\n+          cute::tuple<int32_t, int32_t, int32_t, int32_t> const& block_coord,\n+          float const* const tail_slot = nullptr,"
+  }
+ ],
+ "attempts": [
+  {
+   "t": "2026-11-19 12:51:37",
+   "score": 0.9698,
+   "agent": "KNOB",
+   "note": "knob sweep: non-causal [N=128], causal [N=96]",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 12:51:42",
+   "score": 0.966,
+   "agent": "KNOB",
+   "note": "knob sweep: non-causal [N=144], causal [N=112]",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 12:51:59",
+   "score": 0.9472,
+   "agent": "KNOB",
+   "note": "knob sweep: non-causal [N=160], causal [N=144]",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 12:53:47",
+   "score": 0.9465,
+   "agent": "KNOB",
+   "note": "knob sweep: non-causal [N=192], causal [N=160]",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 12:54:20",
+   "score": 0.9495,
+   "agent": "KNOB",
+   "note": "knob sweep: non-causal [N=192, OVL=False], causal [N=176]",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 12:54:26",
+   "score": 0.9272,
+   "agent": "KNOB",
+   "note": "knob sweep: non-causal [OVL=False], causal [N=192, OVL=False]",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 12:56:10",
+   "score": 0.9364,
+   "agent": "KNOB",
+   "note": "knob sweep: non-causal [N=144, RS=False], causal [OVL=False]",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 12:56:25",
+   "score": 0.9589,
+   "agent": "KNOB",
+   "note": "knob sweep: non-causal [N=128, RS=False], causal [RS=False]",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 12:56:46",
+   "score": 0.9053,
+   "agent": "KNOB",
+   "note": "knob sweep: non-causal [M=192, N=128, RS=False], causal [N=144, RS=False]",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 12:58:17",
+   "score": 0.9393,
+   "agent": "KNOB",
+   "note": "knob sweep: non-causal [N=112, S=3], causal [M=192, RS=False]",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 12:58:38",
+   "score": 0.9305,
+   "agent": "KNOB",
+   "note": "knob sweep: non-causal [N=96, S=3], causal [N=112, S=3]",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 12:59:08",
+   "score": 0.9675,
+   "agent": "KNOB",
+   "note": "knob sweep: non-causal [cluster=False], causal [N=96, S=3]",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 13:00:30",
+   "score": 0.9421,
+   "agent": "KNOB",
+   "note": "knob sweep: non-causal [N=160, cluster=False], causal [N=80, S=3]",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 13:00:46",
+   "score": 0.8875,
+   "agent": "KNOB",
+   "note": "knob sweep: non-causal [M=192, N=112, RS=False], causal [M=192, N=112, RS=False]",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 13:03:08",
+   "score": 0.9954,
+   "agent": "KNOB",
+   "note": "knob sweep, composed: non-causal [N=128, cluster=False], causal [FA3's own]",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 13:03:12",
+   "score": 0.9993,
+   "agent": "KNOB",
+   "note": "knob sweep, composed: non-causal [N=128], causal [FA3's own]",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 13:27:39",
+   "score": 1.0033,
+   "agent": "A4r1",
+   "note": "H1: self-resetting scheduler semaphore (last fetch stores 0), persistent per-stream buffer, no per-call zero_() kernel on causal calls",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 14:10:08",
+   "score": 0.9643,
+   "agent": "A5r1",
+   "note": "S1 seamless tile transition (next tile's first QK^T paired with this tile's last P*V), full run to see whether the smoke loss is per tile bo",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 14:29:01",
+   "score": 1.0015,
+   "agent": "A3r1",
+   "note": "H1 prologue stagger: scheduler-barrier token around the first QK of every work tile, so WG1's first softmax overlaps WG2's first QK (one mec",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 14:30:35",
+   "score": 1.005,
+   "agent": "A4r1",
+   "note": "H1 + H5: self-resetting semaphore plus PDL chained across consecutive attention launches (harness-dependent part reported separately)",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 14:34:25",
+   "score": 0.9998,
+   "agent": "A2r1",
+   "note": "F2: no TMA L2-prefetch of Q for the first work tile of a block (the Q load follows at once; the prefetch only queues one more TMA operation ",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 14:42:08",
+   "score": 1.0034,
+   "agent": "A3r1",
+   "note": "H1 prologue stagger, non-causal only: token around the first QK of a work tile so WG1's first softmax overlaps WG2's first QK; causal left a",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 14:42:08",
+   "score": 1.0018,
+   "agent": "A2r1",
+   "note": "E: release the WG scheduler token 2 wgmma before the end of the P*V batch (early hand-off), to hide the bar.sync wake-up of the other warp g",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 14:45:35",
+   "score": 1.0005,
+   "agent": "A3r1",
+   "note": "H8 early token, K=1 alone: scheduler-barrier arrive issued before the last PV k-block instead of after it",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 14:45:59",
+   "score": 0.9868,
+   "agent": "A2r1",
+   "note": "V: wait for the V tile before taking the scheduler token, so the wgmma of Q*K^T and P*V of a step form one straight-line sequence (no branch",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 14:48:34",
+   "score": 1.0006,
+   "agent": "A3r1",
+   "note": "H1 prologue stagger, non-causal only (same code as 1270d01885a6, comments corrected): second independent race",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 14:50:24",
+   "score": 1.0037,
+   "agent": "A1r1",
+   "note": "H4a compile-time: non-causal kernels specialised by keys in the last key block (classes of 16), QK^T of that block issued as a narrower wgmm",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 14:53:35",
+   "score": 0.9995,
+   "agent": "A2r1",
+   "note": "QDB: two Q buffers (when smem allows: causal), Q of work tile w loaded into buffer w%2 as soon as the producer starts that tile; per-buffer ",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 14:54:34",
+   "score": 0.9934,
+   "agent": "A2r1",
+   "note": "R: release the V pipeline stage right after P*V completes (before the step's softmax) instead of after the softmax, so the producer can issu",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 14:54:50",
+   "score": 1.0029,
+   "agent": "A1r1",
+   "note": "H4a compile-time narrow QK^T of the last key block + (only in those kernels) boundary decoupling: K of 2nd block before the O-store wait, ea",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 14:59:12",
+   "score": 0.9991,
+   "agent": "A1r1",
+   "note": "tile boundary, both chains at once: ping-pong barrier on the first QK^T (compute chain) + K of 2nd block before the O-store wait and early q",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 15:02:59",
+   "score": 1.0049,
+   "agent": "A1r1",
+   "note": "non-causal only: ping-pong barrier on first QK^T + K of 2nd block before O-store wait + early query-empty, and narrower first QK^T by last-b",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 15:05:30",
+   "score": 1.0038,
+   "agent": "A1r1",
+   "note": "ping-pong barrier on the first QK^T of each tile (all kernels) + non-causal only: K of 2nd block before the O-store wait and early query-emp",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 15:18:38",
+   "score": 1.0046,
+   "agent": "A1r1",
+   "note": "non-causal only: ping-pong barrier on the first QK^T of each tile + K of 2nd block before the O-store wait + early query-empty (tile-boundar",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 15:24:41",
+   "score": 1.0038,
+   "agent": "A1r1",
+   "note": "second race of 8b181a8204be with another seed: non-causal ping-pong first QK^T + K of 2nd block before O-store wait + early query-empty",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 16:20:32",
+   "score": 0.9894,
+   "agent": "A4r2",
+   "note": "H1 per-warp-group tile hand-over, causal kernels only: token on last PV and first QK, per-WG scheduler barrier, O in its own smem, no epilog",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 16:33:47",
+   "score": 1.0024,
+   "agent": "A1r2",
+   "note": "K2 knob: non-causal launches the 2-CTA cluster kernel only when work tiles x key blocks per work tile >= 128 per SM; shorter calls use FA3's",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 16:43:19",
+   "score": 1.0019,
+   "agent": "A2r2",
+   "note": "H1b early first Q: the loading thread issues the real TMA load of the block's first Q tile at kernel entry, right after barrier_Q is initial",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 16:44:49",
+   "score": 0.9985,
+   "agent": "A5r2",
+   "note": "KNOB, measurement for H5: non-causal never uses the 2-block cluster kernel (FA3's own no-cluster kernel under c02); full run to get the per-",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 16:48:49",
+   "score": 1.004,
+   "agent": "A5r2",
+   "note": "H5 KNOB: non-causal uses FA3's 2-block cluster kernel only when every SM has at least 80 (query tile, key tile) steps, else FA3's no-cluster",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 16:51:12",
+   "score": 0.9954,
+   "agent": "A1r2",
+   "note": "H3 staggered hand-over v2 (causal only): two Q buffers, output staged in the finished tile's Q buffer, per-warp-group epilogue write and til",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 16:51:13",
+   "score": 1.0022,
+   "agent": "A2r2",
+   "note": "H1b early first Q, second form (flag in shared memory, producer stack back to 8 bytes): real TMA load of the block's first Q tile issued at ",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 16:55:34",
+   "score": 1.0018,
+   "agent": "A1r2",
+   "note": "H3 staggered hand-over v3 (causal only): two Q buffers, output staged in the finished tile's Q buffer, per-warp-group epilogue write and til",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 16:55:45",
+   "score": 1.005,
+   "agent": "A3r2",
+   "note": "A3 cold-start bottom block first (causal, first work tile of each block only): first K and V tiles are one per head instead of one per block",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 16:56:03",
+   "score": 1.0064,
+   "agent": "A2r2",
+   "note": "early first Q (t7, N) + H5 (knob): non-causal launches use the cluster kernel only when a work tile has at least 16 key blocks; shorter tile",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 17:00:05",
+   "score": 1.0037,
+   "agent": "A5r2",
+   "note": "H2 + H5: first tile's Q load (and first K load without cluster) issued by warp 0 before the block-wide start-up; non-causal cluster kernel o",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 17:06:01",
+   "score": 1.0068,
+   "agent": "A1r2",
+   "note": "combination: H3 staggered hand-over v4 (causal kernel, N: two Q buffers, output staged in the tile's own Q buffer, per-warp-group hand-off, ",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 17:07:17",
+   "score": 1.0061,
+   "agent": "A2r2",
+   "note": "t8 (early first Q + cluster only for long tiles) + A2r1's idea E for non-causal only: scheduler token passed 2 wgmma before the end of the P",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 17:08:28",
+   "score": 1.0049,
+   "agent": "A5r2",
+   "note": "H2 + H5: as 0aff1f8417c6 but the early first-tile loads only in the non-causal kernel without cluster (the kernel short calls now use); caus",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 17:08:41",
+   "score": 1.0056,
+   "agent": "A3r2",
+   "note": "A3 + K1 in one tree, disjoint cells: causal kernels get cold-start bottom block first (358efbe7d4c2, x1.0050 alone); non-causal launch uses ",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 17:11:44",
+   "score": 1.0051,
+   "agent": "A2r2",
+   "note": "second race of t8 with another seed: early first Q (N) + cluster kernel only for work tiles of at least 16 key blocks (knob). First race x1.",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 17:13:46",
+   "score": 1.0041,
+   "agent": "A5r2",
+   "note": "second race of 8e4008eb4e70 with another seed: H2 (first tile's K and Q loads issued by warp 0 before the block-wide start-up, non-causal ke",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 17:16:13",
+   "score": 1.007,
+   "agent": "A1r2",
+   "note": "second race (other seed) of the combination: H3 staggered hand-over v4 (causal, N) + K2 cluster kernel only when >= 128 key blocks per SM (n",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 17:17:11",
+   "score": 1.0089,
+   "agent": "A2r2",
+   "note": "t8 with the early first Q compiled only into non-cluster kernels (short non-causal tiles, causal); the cluster kernel is the control's again",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 17:17:20",
+   "score": 1.004,
+   "agent": "A1r2",
+   "note": "H3 staggered hand-over v4 alone (causal kernel only, no knob): two Q buffers, output staged in the finished tile's own Q buffer, per-warp-gr",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 17:18:34",
+   "score": 1.0067,
+   "agent": "A2r2",
+   "note": "second race of t10 with another seed: early first Q in non-cluster kernels (N) + cluster kernel only for work tiles of >= 16 key blocks (kno",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 20:30:49",
+   "score": 1.0064,
+   "agent": "A1r2",
+   "note": "final tree, full race: same code as 5817d7138848 (H3 staggered hand-over v4, causal, N + K2 cluster-by-work, non-causal, knob) with comments",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 20:31:45",
+   "score": 1.0031,
+   "agent": "A3r2",
+   "note": "cold start, two mechanisms, no knob: S2b split Q sequenced (Q tile as two row halves on separate barriers, second half requested when the fi",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 20:35:20",
+   "score": 1.0045,
+   "agent": "A3r2",
+   "note": "cold start, two mechanisms, both on the first work tile of a block only, no knob: split Q sequenced (two row halves on separate barriers, se",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 20:37:36",
+   "score": 1.0089,
+   "agent": "A3r2",
+   "note": "t9 (d01c8c683349: split Q sequenced + causal bottom key block first, both on the first work tile only) + K1 knob (2-block cluster only from ",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 20:41:04",
+   "score": 1.0063,
+   "agent": "A3r2",
+   "note": "cold start, one mechanism per kernel family, first work tile of a block only, no knob: non-causal = split Q sequenced (two row halves on sep",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 20:42:04",
+   "score": 1.0061,
+   "agent": "A3r2",
+   "note": "second race, other seed, of t11 (8e9b973aa5c4): non-causal split Q sequenced + causal bottom key block first, both on the first work tile on",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 20:45:00",
+   "score": 1.0072,
+   "agent": "A3r2",
+   "note": "t11 (8e9b973aa5c4, x1.0063 and x1.0061) + K1 knob (2-block cluster only from 20 key blocks per work tile): the two cold-start mechanisms wit",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 21:41:13",
+   "score": 0.9808,
+   "agent": "A3r3",
+   "note": "H1 tail relay (P, Stream-K hybrid ported to the key loop): non-causal cluster kernel divides the last W+r tile pairs evenly over the cluster",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 21:55:07",
+   "score": 1.0004,
+   "agent": "A4r3",
+   "note": "H3 row-band L2 sections (N): causal dynamic scheduler hands out the 16 lowest row blocks of all 32 heads last as one longest-first list, upp",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 22:01:03",
+   "score": 0.9929,
+   "agent": "A4r3",
+   "note": "[fresh cache] H1 (integration): A3r2 bottom key block first on the first tile, merged onto c04; FULL race in the fresh-cache regime (smoke t",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 22:02:52",
+   "score": 0.9941,
+   "agent": "A4r3",
+   "note": "H1 (integration): bottom key block first merged onto c04, FULL race in the repeat regime, to separate a per-step loss (fresh full: c4096 x0.",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 22:14:25",
+   "score": 1.0034,
+   "agent": "A4r3",
+   "note": "H1 v3 (integration, clean): A3r2 bottom key block first on the first tile, merged onto c04 with FA3's consumer loops kept (no per-step loss)",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 22:15:04",
+   "score": 0.9585,
+   "agent": "A5r3",
+   "note": "H1 relay tiles v2 (P, Stream-K for attention): in the 2-block cluster kernel the left-over tiles of the last wave are cut along keys into on",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 22:16:23",
+   "score": 1.0013,
+   "agent": "A4r3",
+   "note": "[fresh cache] H1 v3 (integration, clean, c44f25da1b29): bottom key block first on c04; FULL race, fresh-cache regime (repeat full: x1.0034, ",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 22:17:19",
+   "score": 1.0001,
+   "agent": "A4r3",
+   "note": "[cold cache] H1 v3 (integration, clean, c44f25da1b29): bottom key block first on c04; FULL race, cold-cache regime (repeat full x1.0034; fre",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 22:17:32",
+   "score": 1.0026,
+   "agent": "A3r3",
+   "note": "H1 tail relay as two launches (P): FA3's unchanged cluster kernel runs the first q-1 waves, then a relay kernel divides the last W+r tile pa",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 22:18:46",
+   "score": 0.9981,
+   "agent": "A1r3",
+   "note": "H1 paced rescale in NON-causal kernels only (causal = control): rescale FMUL tied 4 at a time to partial row sums via fma(x,0,scale); full r",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 22:19:09",
+   "score": 1.0038,
+   "agent": "A3r3",
+   "note": "[fresh cache] H1 tail relay as two launches (P), fresh-cache regime: same tree as 51ece07a26e7 (x1.0026 in repeat: nc8192 +0.88%, nc16384 +2",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 22:20:23",
+   "score": 1.0027,
+   "agent": "A4r3",
+   "note": "H1 v3 (integration, clean, c44f25da1b29): second repeat race with another seed. First: x1.0034 (c2048 +1.46%, c4096 +0.26%); fresh x1.0013 (",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 22:22:38",
+   "score": 1.0009,
+   "agent": "A3r3",
+   "note": "H1 tail relay as two launches (P), second race, other seed. Same kernels as 51ece07a26e7 (x1.0026 repeat, x1.0038 fresh); only the launch ru",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 22:26:54",
+   "score": 0.9911,
+   "agent": "A1r3",
+   "note": "H1 paced rescale with an ALU tie, non-causal kernels only: multiplier = max(scale, -partial_sum) (FMNMX, no inline PTX) instead of the IEEE ",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 22:29:21",
+   "score": 0.9868,
+   "agent": "A1r3",
+   "note": "H1 twin, control experiment: same 16 ALU ties per softmax as 9f8979a3a92e (nc4096 -1.69%, nc8192 -1.60%) but each hangs on one of the first ",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 22:33:56",
+   "score": 1.0035,
+   "agent": "A3r3",
+   "note": "[cold cache] H1 tail relay as two launches (P), cold-cache regime: same tree as 9567d1e5fa74 (repeat x1.0009, seed 7); kernels as 51ece07a26",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 22:34:04",
+   "score": 1.0018,
+   "agent": "A1r3",
+   "note": "H1 with ONE fma tie per row, non-causal only: all 32 rescale FMUL of a row wait for the partial row sum at mid-row (2 added instructions per",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 22:37:40",
+   "score": 1.0033,
+   "agent": "A1r3",
+   "note": "H1 mid-row tie compiled into the non-causal kernel WITHOUT cluster only (cluster and causal kernels are the control's): the 32 rescale FMUL ",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 22:42:16",
+   "score": 0.9657,
+   "agent": "A5r3",
+   "note": "H1 relay tiles v5 (P, Stream-K for attention) in the 2-block cluster kernel: left-over tiles of the last wave cut along keys, softmax state ",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 22:46:01",
+   "score": 0.9941,
+   "agent": "A1r3",
+   "note": "setting of H1 (knob of the mechanism): the tie of each row hangs on the LAST column of the row sum instead of the middle one (the 32 rescale",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 22:48:53",
+   "score": 1.0049,
+   "agent": "A3r3",
+   "note": "H1 tail relay in one kernel, v6 (P): last W+r tile pairs divided evenly over the clusters, cut tiles finished through a workspace; the produ",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-19 22:49:35",
+   "score": 1.008,
+   "agent": "A1r3",
+   "note": "KNOB measurement on top of the mid-row tie (1350ce9487fb): the cluster kernel is never used, so nc4096 (24 key blocks per tile), nc8192 (47)",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-20 06:21:20",
+   "score": 1.0014,
+   "agent": "A2r3",
+   "note": "H1 integration (t1_frontload): A5r2 front-load on c04, warp 0 issues first K and Q TMA at kernel entry, non-causal kernel without cluster on",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-20 06:21:27",
+   "score": 1.0069,
+   "agent": "A3r3",
+   "note": "[fresh cache] [fresh cache] H1 tail relay in one kernel, v6 (P), same tree as e21e1863e765: confirm nc8192/nc16384 gain when Q,K,V are rewri",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-20 06:22:15",
+   "score": 1.0045,
+   "agent": "A3r3",
+   "note": "[cold cache] [cold cache, seed 7] H1 tail relay in one kernel, v6 (P), same tree as e21e1863e765: third race, cold L2 regime, other seed",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-20 06:22:19",
+   "score": 1.0027,
+   "agent": "A2r3",
+   "note": "[fresh cache] [fresh cache] H1 integration (t1_frontload 3d4c769d0d97): front-load of first K and Q at kernel entry, non-causal no-cluster k",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-20 06:23:05",
+   "score": 1.0001,
+   "agent": "A2r3",
+   "note": "[cold cache] [cold cache] H1 integration (t1_frontload 3d4c769d0d97): front-load of first K and Q at kernel entry, non-causal no-cluster ker",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-20 06:23:52",
+   "score": 1.0105,
+   "agent": "A1r3",
+   "note": "[fresh cache] final, FRESH cache regime: mid-row tied O rescale in the non-causal no-cluster kernel (one value-preserving fma per row) and c",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-20 06:24:53",
+   "score": 0.9993,
+   "agent": "A5r3",
+   "note": "H5 (K): non-causal 2-block cluster kernel picks 128x144 key blocks per call when they pad at least 0.3% fewer key columns than 128x176 (4096",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-20 06:27:35",
+   "score": 1.0121,
+   "agent": "A2r3",
+   "note": "composition (13a07a2a1b82): t1 front-load (3d4c769d0d97) + A1r3 t7 mid-row tie, no cluster for every non-causal length (972ae0ba8cef); front",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-20 06:28:01",
+   "score": 0.9885,
+   "agent": "A5r3",
+   "note": "H1 relay tiles v7 (P, Stream-K for attention): relay v5 compiled only into a 128x144 cluster kernel (24 fewer S/P registers than 176, where ",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-20 06:28:31",
+   "score": 1.0129,
+   "agent": "A2r3",
+   "note": "[fresh cache] [fresh cache] composition (13a07a2a1b82): t1 front-load + A1r3 t7 mid-row tie, no cluster for every non-causal length; droppin",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-20 06:36:15",
+   "score": 1.0135,
+   "agent": "A2r3",
+   "note": "[cold cache] [cold cache] composition (13a07a2a1b82): t1 front-load + A1r3 t7 mid-row tie, no cluster for every non-causal length",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-20 07:12:22",
+   "score": 0.9988,
+   "agent": "A3r4",
+   "note": "H1 (P) A3r3 tail relay ported to the no-cluster tied kernel of c05 (ClusterM=1, 132 workers; on when it saves >=4 key-block steps: nc4096/81",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-20 07:15:03",
+   "score": 0.9975,
+   "agent": "A1r4",
+   "note": "H1 (P): A3r3 tail relay v6 (Stream-K hybrid, producer hand-off) ported from the cluster kernel to the c05 no-cluster tied kernel (W=num_sm, ",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-20 07:15:38",
+   "score": 0.9965,
+   "agent": "A5r4",
+   "note": "H1 (P) A3r3 tail relay ported to the no-cluster tied kernel: W=num_sm blocks, last W+r tiles cut into equal key-step segments, cut tiles mer",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-20 07:18:49",
+   "score": 0.9987,
+   "agent": "A4r4",
+   "note": "H1 v2 causal tie (N): FA3 softmax structure kept, only row 0's 32 O-rescale FMUL tied to row 0's partial sum at col 16; SASS: PV wait stays ",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-20 07:22:55",
+   "score": 0.9908,
+   "agent": "A5r4",
+   "note": "DIAGNOSTIC, not a candidate: relay kernel (scheduler hand-off, TailMerge epilogue, count-down loop) with FA3's own plan (all tiles strided, ",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-20 07:29:17",
+   "score": 1.0005,
+   "agent": "A1r4",
+   "note": "H1 (P) v2: relay in the no-cluster tied kernel with every warp computing its own jobs from blockIdx/params (no smem hand-off, so the consume",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-20 07:39:12",
+   "score": 1.0019,
+   "agent": "A3r4",
+   "note": "H1 (P) tail relay in the no-cluster tied kernel (132 workers), v2: no merge in the attention kernel (it rescheduled the tied loop, SASS); bo",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-20 07:39:42",
+   "score": 0.9943,
+   "agent": "A4r4",
+   "note": "H2 (N): A1r3's non-causal tie (same mid-row partial sums, same multipliers) written with FA3's source structure (exp2+sums before the PV wai",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-20 07:40:46",
+   "score": 0.9994,
+   "agent": "A5r4",
+   "note": "H1b relay in two launches on the no-cluster tied kernel: control's kernel runs tiles [0,(q-1)W), relay kernel only the last W+r tiles, so th",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-20 07:45:23",
+   "score": 1.0038,
+   "agent": "A5r4",
+   "note": "H1b relay in two launches on the no-cluster tied kernel: control kernel for the first q-1 waves, relay kernel (Stream-K hybrid pieces) for t",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-20 07:45:59",
+   "score": 0.9903,
+   "agent": "A2r4",
+   "note": "H2 TreeMax (P, FA4 fmax_reduce) full race: row max as 4 partial chains in the tied no-cluster non-causal kernel, bit-identical; smoke nc1024",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-20 07:46:17",
+   "score": 1.0065,
+   "agent": "A5r4",
+   "note": "[fresh cache] H1b relay in two launches (t7, 20ef08789cad), FRESH regime: relay changes which K/V tiles load in the last waves; repeat read ",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-20 07:46:25",
+   "score": 1.0028,
+   "agent": "A3r4",
+   "note": "H1 (P) tail relay in the no-cluster tied kernel, v3: both pieces store FP32 partials row-major (loop SASS = control's), the block that ran t",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-20 07:47:05",
+   "score": 1.0052,
+   "agent": "A5r4",
+   "note": "[cold cache] H1b relay in two launches (t7, 20ef08789cad), COLD regime, seed 7: repeat x1.0038, fresh x1.0065 (nc8192 +1.4, nc16384 +2.6 to ",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-20 07:47:30",
+   "score": 1.0018,
+   "agent": "A1r4",
+   "note": "H1 v3: split call when the tail relay saves >=4 key-block steps: FA3's tied no-cluster kernel (SASS identical but one PREEXIT trigger) runs ",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-20 07:48:06",
+   "score": 1.0048,
+   "agent": "A5r4",
+   "note": "H1b relay in two launches (t7, 20ef08789cad), second REPEAT race, seed 11: first repeat x1.0038, fresh x1.0065, cold x1.0052",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-20 07:49:11",
+   "score": 1.0038,
+   "agent": "A3r4",
+   "note": "H1 (P) relay v3 (t5) + H4 knob: relay only when it saves >= 12 key-block steps (measured cost ~8-9 steps; nc4096 saves 6 -> off, nc8192 23 a",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-20 07:49:22",
+   "score": 0.9922,
+   "agent": "A2r4",
+   "note": "H5 ChainedMax (N) full race: steady-step row maxima as one serial chain (value-preserving fma link), exp2 stream starts later; tree max (exp",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-20 07:50:10",
+   "score": 1.0067,
+   "agent": "A3r4",
+   "note": "[fresh cache] [fresh cache] t6 (relay v3 + >=12-step rule): the relay changes which K/V tiles load when in the last waves, so it must hold w",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-20 07:50:16",
+   "score": 0.9857,
+   "agent": "A2r4",
+   "note": "H1b full race: non-causal tied kernel writes O through a half-tile buffer in the free 16 KiB (warp groups take turns), coalesced 16B stores,",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-20 07:50:37",
+   "score": 1.0035,
+   "agent": "A1r4",
+   "note": "H1 v3 + K: split call (FA3 tied kernel for q-1 waves, relay kernel for last W+r tiles as PDL dependent) switched on only when it saves >=16 ",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-20 07:51:31",
+   "score": 1.0067,
+   "agent": "A3r4",
+   "note": "[cold cache] [cold cache, seed 7] t6 (relay v3 + >=12-step rule): third regime for the same tree (repeat x1.0038, fresh x1.0067)",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-20 07:53:13",
+   "score": 1.0018,
+   "agent": "A3r4",
+   "note": "second repeat race (seed 11) of t6: relay v3 (end-of-block merge, loop SASS = control's) + >=12-step rule; first repeat x1.0038, fresh x1.00",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-20 07:54:28",
+   "score": 1.0046,
+   "agent": "A1r4",
+   "note": "H1 v4 (P + K): split call when the tail relay saves >=16 key-block steps: a bulk instance of FA3's tied kernel (PDL trigger at entry, else S",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-20 07:55:28",
+   "score": 1.0058,
+   "agent": "A1r4",
+   "note": "[fresh cache] H1 v4, fresh-cache regime (Q,K,V rewritten before every call): split call, relay changes the order of K/V loads in the last W+",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-20 07:56:25",
+   "score": 1.0037,
+   "agent": "A1r4",
+   "note": "[cold cache] H1 v4, cold-cache regime (192 MB written before every call): split call with the tail relay as PDL dependent",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-20 08:36:49",
+   "score": 0.9929,
+   "agent": "A3r5",
+   "note": "H1 v2 (P, FA4 MLA overlap_sO_sV) full: non-causal no-cluster O staged in the V stage of the tile's last P*V; producer's O-store wait moved b",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-20 08:39:16",
+   "score": 0.9912,
+   "agent": "A5r5",
+   "note": "H1 v8 (N) full race: narrow diagonal first QK^T for WG0 (64-wide chains, closed branches, shared K descriptors); SASS: causal steady loop 46",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-20 08:44:22",
+   "score": 0.9917,
+   "agent": "A4r5",
+   "note": "H1 v3 FULL: split-staged output (N), both WGs same code path (V-stage empty-barrier guard), WG1 rows in free 16KiB, WG2 rows in its last V s",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-20 08:45:38",
+   "score": 0.9977,
+   "agent": "A1r5",
+   "note": "H6 SplitQ (N) full race: non-causal Q as two 64-row halves on per-warp-group full/empty mbarriers; half w requested when WG w finished its l",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-20 09:07:09",
+   "score": 0.9965,
+   "agent": "A1r5",
+   "note": "H6 SplitQ v3 (N) full race: non-causal Q as two 64-row halves, per-WG TMA full mbarriers + per-WG named empty barriers (ids 0/4); half w loa",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-20 09:11:29",
+   "score": 0.9815,
+   "agent": "A2r5",
+   "note": "DIAGNOSTIC full race of H1 v2 (RotatedBoundary, smoke c2048 x0.946): per-step (loop SASS changed: PV wait +20, first exp2 +39 instr) vs per-",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-20 09:16:08",
+   "score": 0.9871,
+   "agent": "A5r5",
+   "note": "DIAGNOSTIC d2 full: per-warp-group consumer copies, narrowing compiled out (baseline for t6; profile of t6 shows no_instruction stall 0.09->",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-20 09:17:02",
+   "score": 0.9803,
+   "agent": "A5r5",
+   "note": "H1 v11 (N) full: per-warp-group consumer copies, WG0 copy narrows the diagonal first QK^T to 64 keys when (sk-sq)%128==0; steady loops 469 i",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-20 09:19:49",
+   "score": 0.9894,
+   "agent": "A3r5",
+   "note": "H4 DoubleP v3 full (N): causal kernel alternates two P register sets so BF16 conversion of the new P need not wait for the previous P*V; no ",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-20 09:23:46",
+   "score": 0.9976,
+   "agent": "A2r5",
+   "note": "H3c full: causal scheduler atomicAdd at FA3's place, result read only at the hand-off (smoke c2048 x1.0033 +/- 0.26)",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-20 09:28:08",
+   "score": 0.9947,
+   "agent": "A5r5",
+   "note": "H3 (N) full: non-causal tied kernel, first (partial) key block's QK^T issued 48/96/144 wide by a per-launch kernel instance chosen on seqlen",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-20 09:30:06",
+   "score": 0.9854,
+   "agent": "A4r5",
+   "note": "H1 v7 FULL (paired with d8): split-staged output, compile-time staging addresses, no epilogue rendezvous. Steady loop differs from control (",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-20 09:31:00",
+   "score": 0.9703,
+   "agent": "A4r5",
+   "note": "DIAGNOSTIC d8 FULL (paired with t7, not a candidate): t7 with FA3's 256-thread epilogue rendezvous restored; steady loop instruction-identic",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-20 09:53:01",
+   "score": 0.9979,
+   "agent": "A2r6",
+   "note": "H1 (P) PredicatedRescale full: tied rescale's 32 O FMUL per row predicated on scale!=1, bit-identical; loop 602 instr, PV wait 255 vs 252, U",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-20 10:05:15",
+   "score": 1.0008,
+   "agent": "A3r6",
+   "note": "H1 (P) one-launch relay vs c06's two launches: A3r4 relay v3 (row-major partials, end-of-block merge; relay loop = control's but 6 uniform m",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-20 10:06:05",
+   "score": 0.9988,
+   "agent": "A1r6",
+   "note": "H1 FULL: A4r5 split-staged output rewritten inside FA3's store() (no rendezvous, per-WG 16KiB staging + 64-row TMA store, producer O-wait at",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-20 10:12:58",
+   "score": 0.9991,
+   "agent": "A5r6",
+   "note": "H6 (N) full: causal staged epilogue stores both O TMA boxes with an L2 evict-first policy; causal loops SASS-identical to control (469/612, ",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-20 10:14:53",
+   "score": 1.0018,
+   "agent": "A4r6",
+   "note": "H1b SplitO (N) full: per-WG O staging in V stage w with FA3's smem_o layout, per-WG 64-row TMA stores, barrier_O/O2 gate next V by stage, no",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-20 10:16:28",
+   "score": 0.9992,
+   "agent": "A1r6",
+   "note": "H1 v87 FULL: split-staged output in FA3's store() (no rendezvous; WG1 rows in free 16KiB, WG2 rows in V stage 1; M-first 64-row halves = 2 T",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-20 10:18:35",
+   "score": 1.0023,
+   "agent": "A3r6",
+   "note": "H6 (P: c04 hand-over ported to non-causal, + K tile 128 it needs): non-causal seqlen_k<=2048 runs 128x128 tiles with staggered hand-over, no",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-20 10:19:18",
+   "score": 0.9969,
+   "agent": "A2r6",
+   "note": "H3 (K) full: c05 tie column row0/row1 = 22_11 (control 22/22 of 44); smoke nc1024 level, reads long cells",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-20 10:20:03",
+   "score": 0.9945,
+   "agent": "A2r6",
+   "note": "H3 (K) full: c05 tie column row0/row1 = 22_33 (control 22/22 of 44); smoke nc1024 level, reads long cells",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-20 10:21:08",
+   "score": 0.9995,
+   "agent": "A5r6",
+   "note": "H8 full (P of A5r1 ST1 ported to causal): first causal tile of a block holds K(2nd)/V(1st) until Q has landed; causal loops SASS-identical t",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-20 10:22:05",
+   "score": 1.0027,
+   "agent": "A3r6",
+   "note": "H6 (P+K) final rule: non-causal 128x128 tiles + c04 staggered hand-over (no tie) when a tile has <=8 key blocks of 128 (nc1024 +2.1% in t6);",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-20 10:23:13",
+   "score": 1.0024,
+   "agent": "A3r6",
+   "note": "[fresh cache] [fresh cache] H6 t7: non-causal 128x128 + staggered hand-over for tiles with <=8 key blocks; Q double-buffered so Q of the nex",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-20 10:23:47",
+   "score": 0.9961,
+   "agent": "A1r6",
+   "note": "H1 v311 FULL: split-staged output in FA3's store() (no 256-thread rendezvous; WG1 rows in free 16KiB, WG2 rows in V stage 1 after its empty ",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-20 10:24:20",
+   "score": 0.9982,
+   "agent": "A3r6",
+   "note": "[cold cache] [cold cache] H6 t7: non-causal 128x128 + staggered hand-over for tiles with <=8 key blocks",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-20 10:38:52",
+   "score": 0.9956,
+   "agent": "A1r6",
+   "note": "[cold cache] H1 v311 FULL, cold L2 regime (assignment: loop-identical rendezvous-free split output raced in repeat, cold, fresh); repeat rea",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-20 11:02:49",
+   "score": 1.0009,
+   "agent": "A1r6",
+   "note": "[fresh cache] H1 v311 FULL, fresh regime (third attempt; two earlier attempts lost the Modal connection): loop-identical rendezvous-free spl",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-20 11:06:26",
+   "score": 0.9942,
+   "agent": "A5r6",
+   "note": "DIAGNOSTIC d5 FULL (valid answers, not a candidate): ~40 extra producer instructions (decode + int4 store) between the tile claim and the pu",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-20 11:44:45",
+   "score": 1.0002,
+   "agent": "A1r7",
+   "note": "H1 v3 FULL (repeat): non-causal 128x176 staggered hand-over on Q halves in fixed 16 KiB slots + a third slot staging each group's output (pe",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-20 11:46:31",
+   "score": 0.9988,
+   "agent": "A2r7",
+   "note": "H6 DiagHalfSoftmax (N) full: causal aligned diagonal first step, WG rows 0-63 softmax over key cols 0-63 only (P=0 for 64-127), bit-identica",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-20 11:49:07",
+   "score": 0.9997,
+   "agent": "A1r7",
+   "note": "[cold cache] H1 v3 FULL cold: fixed-slot HalfQ hand-over on 128x176 (does keeping the 176 tile remove A3r6's 128x128 cold loss?)",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-20 11:52:03",
+   "score": 1.0047,
+   "agent": "A1r7",
+   "note": "[fresh cache] H1 v3 FULL fresh: fixed-slot HalfQ hand-over on 128x176",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-20 11:58:48",
+   "score": 0.9979,
+   "agent": "A2r7",
+   "note": "H6 DiagHalfSoftmax v3 (N) full: causal aligned diagonal first step, WG rows 0-63 keeps FA3 mask+max, exp2/row-sum over key cols 0-63 only (P",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-20 12:00:07",
+   "score": 0.9992,
+   "agent": "A1r7",
+   "note": "H1 v5 FULL (repeat): t3 with per-group query-empty as one mbarrier arrival per group (sibling form 3: loop 603, 131 opcode-order diffs vs 23",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-20 12:02:36",
+   "score": 1.0015,
+   "agent": "A1r7",
+   "note": "H1 v6 FULL (repeat): t3 (fixed-slot HalfQ hand-over on 128x176) with the rule narrowed to tiles <=12 key blocks (nc4096 read -0.28..+0.05 in",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-20 12:11:05",
+   "score": 1.0002,
+   "agent": "A2r7",
+   "note": "H6 DiagHalfSoftmax t3 second full race, seed 11: is the per-step cost at c4096/c16384 of the 32-instruction loop reorder real (first race x0",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-20 12:13:21",
+   "score": 0.9969,
+   "agent": "A3r7",
+   "note": "H11 v43 (N) full: causal staggered kernel splits the tile's last V request - wait for the V stage, publish the claimed next index, then issu",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-20 12:14:12",
+   "score": 1.0045,
+   "agent": "A1r7",
+   "note": "H1 v8 FULL (repeat): 128x176 non-causal, Q as per-group 64-row halves in fixed slots reloaded per group at c02's query-empty point, output s",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-20 12:15:13",
+   "score": 1.0033,
+   "agent": "A1r7",
+   "note": "[cold cache] H1 v8 FULL cold: per-group Q-half hand-over on 128x176, tiles <=12 key blocks",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-20 12:17:42",
+   "score": 0.9845,
+   "agent": "A3r7",
+   "note": "DIAGNOSTIC full (pair with t2_la v4 full, not a candidate): H9 early publish v8 (claimed index published before the tile's last V stage wait",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-20 12:18:18",
+   "score": 1.0066,
+   "agent": "A1r7",
+   "note": "[fresh cache] H1 v8 FULL fresh: per-group Q-half hand-over on 128x176, tiles <=12 key blocks",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-20 12:23:30",
+   "score": 0.9801,
+   "agent": "A3r7",
+   "note": "DIAGNOSTIC full (pair with t5_pub v8 full 737debdfbe1f, not a candidate): v4 = control's hand-off order on the same '239' consumer schedule ",
+   "loop": "inner"
+  }
+ ],
+ "counts": {
+  "full_evals": 166,
+  "smoke": 473,
+  "profiles": 57
+ },
+ "final": [
+  {
+   "t": "2026-11-19 16:22:58",
+   "mode": "full",
+   "score": 1.0079155703149656
+  },
+  {
+   "t": "2026-11-19 16:23:02",
+   "mode": "full",
+   "score": 1.010052397269554
+  },
+  {
+   "t": "2026-11-19 16:23:03",
+   "mode": "full",
+   "score": 1.0087037622362824
+  },
+  {
+   "t": "2026-11-19 16:23:15",
+   "mode": "heldout",
+   "score": 1.0087081551709323
+  },
+  {
+   "t": "2026-11-20 07:03:30",
+   "mode": "full",
+   "score": 1.026923365345982
+  },
+  {
+   "t": "2026-11-20 07:03:30",
+   "mode": "full",
+   "score": 1.0266314195866186
+  },
+  {
+   "t": "2026-11-20 07:03:31",
+   "mode": "full",
+   "score": 1.0271242961785616
+  },
+  {
+   "t": "2026-11-20 07:03:42",
+   "mode": "heldout",
+   "score": 1.0272339792422318
+  },
+  {
+   "t": "2026-11-20 08:17:55",
+   "mode": "full",
+   "score": 1.0318721856295796
+  },
+  {
+   "t": "2026-11-20 08:17:56",
+   "mode": "full",
+   "score": 1.032387227275214
+  },
+  {
+   "t": "2026-11-20 08:17:57",
+   "mode": "full",
+   "score": 1.03340314992207
+  },
+  {
+   "t": "2026-11-20 08:18:10",
+   "mode": "heldout",
+   "score": 1.034703866104015
+  }
+ ]
+}

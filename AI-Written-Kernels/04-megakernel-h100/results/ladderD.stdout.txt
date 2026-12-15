@@ -1,0 +1,12 @@
+== CUDA ==
+eager {"complete_call_us": 22850.54349999971, "pipelined_call_us": 23064.797249999992, "launch_count": 1559, "kernel_duration_us": 3039.447, "kernel_span_us": 32017.1708984375, "distinct_kernels": 34, "first_two_calls_s": 0.050501415999999466}
+compile {"complete_call_us": 8086.02099999689, "pipelined_call_us": 8006.017275000055, "launch_count": 572, "kernel_duration_us": 1280.173, "kernel_span_us": 12362.126953125, "distinct_kernels": 21, "first_two_calls_s": 40.486728345}
+compile_cudagraph {"complete_call_us": 2176.813499993102, "pipelined_call_us": 1425.9641249999788, "launch_count": 573, "kernel_duration_us": 1239.69, "kernel_span_us": 3698.2734375, "distinct_kernels": 22, "first_two_calls_s": 34.83178798899999}
+wrote /out/ladderD/ladder/HuggingFaceTB_SmolLM-135M.json
+eager {"complete_call_us": 17206.41250000199, "pipelined_call_us": 17072.93267499992, "launch_count": 1277, "kernel_duration_us": 2753.553, "kernel_span_us": 25587.265625, "distinct_kernels": 37, "first_two_calls_s": 0.03514917299999354}
+compile {"complete_call_us": 6856.200500010345, "pipelined_call_us": 6716.5626250002215, "launch_count": 482, "kernel_duration_us": 1357.137, "kernel_span_us": 10308.0068359375, "distinct_kernels": 24, "first_two_calls_s": 32.344795753}
+compile_cudagraph {"complete_call_us": 2258.779999991134, "pipelined_call_us": 1514.0019000000393, "launch_count": 483, "kernel_duration_us": 1353.797, "kernel_span_us": 2350.5546875, "distinct_kernels": 25, "first_two_calls_s": 30.121313914000012}
+wrote /out/ladderD/ladder/Qwen_Qwen2-0.5B.json
+eager {"complete_call_us": 19276.901000012003, "pipelined_call_us": 17401.228599999995, "launch_count": 1277, "kernel_duration_us": 2733.399, "kernel_span_us": 25537.435546875, "distinct_kernels": 37, "first_two_calls_s": 0.04037628399998994}
+compile {"complete_call_us": 5774.32500000441, "pipelined_call_us": 5919.529450000027, "launch_count": 482, "kernel_duration_us": 1359.047, "kernel_span_us": 8665.4521484375, "distinct_kernels": 24, "first_two_calls_s": 28.291292370999997}
+│   58 │   print(f"[exit {rc}] tag={tag}")                                     │

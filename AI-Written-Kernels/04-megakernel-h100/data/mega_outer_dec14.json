@@ -1,0 +1,24 @@
+{
+ "lab": "megakernel",
+ "date": "2026-12-14",
+ "control_us": 554.6,
+ "aa_spread": 0.63,
+ "cards": 12,
+ "raced": 7,
+ "kept": [
+  {
+   "name": "relacq_barrier",
+   "what": "The grid barrier (150 per token) arrives with a release atomic (cuda::atomic_ref fetch_add, memory_order_release) and polls with acquire loads instead of wrapping an atomicAdd and a volatile spin in two full __threadfence() calls; same ordering guarantee at device scope, ~0.3 us less fencing per barrier per block.",
+   "source_type": "blog + vendor docs",
+   "source_url": "https://lmsys.org/blog/2026-11-05-muse-spark-open-ultrafast/",
+   "source_date": "2026-11-11",
+   "us_after": 505.3,
+   "step_ratio": 0.9112
+  }
+ ],
+ "final_us": 505.3,
+ "final_toks": 1979,
+ "vs_megabake": 1.387,
+ "spend_usd": 6.0,
+ "notes": "First outer round, five H100 sessions (tags outer_r1..r5), judge and timing frozen: race.py imports byo.py's build/reference/judge/timeit unchanged and interleaves blocks XYYXYXXY, median of 4; every candidate token-exact 53/53 on both attention paths before AND after timing (31 races, all rejudged clean). Sessions move (the 554.6-us control binary ran 601-611 us across today's hosts), so only in-session interleaved ratios are claimed; aa_spread is percent, worst of four A/A races (0.16/0.42/0.63/0.47). The kept step's endgame ratio reproduced in four sessions: 0.9125/0.9098/0.9031/0.9170, median 0.9112 -> outer x1.098; final_us = 554.6 x 0.9112. Final endgame session (outer_r5): control 601.1 vs champion 551.2 us with MegaBake 85a196b at 764.2 us same session -> champion x1.387 vs MegaBake (across sessions x1.373/x1.405/x1.475/x1.387); torch.compile+CUDA-graphs inductor same-session (r2) 1305.9 us -> x2.354. Champion kernel: cands/relacq.cu, -DCFG_RELACQ=1 on OPT=15 UNROLL=2 DOT=1 G=132 T=1024. Losses, each mechanism named in ledger_outer.jsonl: PDL 1.0004/1.0028 (structurally inert at one 1024-thread block per SM - full register occupancy leaves the next launch nowhere to land); L2 weight prefetch 0.9931 alone (under the 1% bar), 1.007-1.027 tuned variants on the champion (relacq removed the latency it hid); nvcc 13.2.86 rebuild 1.0045 on champion - REAL on stock source (0.9877, -1.23%) but fully overlapped by relacq, i.e. the world's compiler card was eaten by our kept step; DSMEM cluster-pair attention 1.0534 (correct 53/53 but 60 cluster syncs/launch outprice the halved walk at <=213 saved tokens); wide-attention-from-0 1.0167; __nanosleep(32) poll backoff 1.0169; OPT=31 retune at champion 1.0100 (lab-native check, OPT=15 survives). Target x1.25 NOT reached (x1.098) - stated, not massaged; the 81-us bandwidth floor leaves ~6.2x headroom. Queued for round two: Hazy fine-grained MLP chunk counters, cluster/DSMEM split-K matvec, MegaBake-upstream re-time (9 commits past pin, to d3323fd Dec 7). Rejected as method-breaking: megakernel-zoo's persistent multi-token kernel. Unverifiable, skipped honestly: VibeSys paper, tweet-sourced trick. Spend: 5 detached H100 jobs, ~79 GPU-min, ~$6 at ~$4.56/h list, cap $50. Artifacts: lab/src/byo/{scout_IDEAS.jsonl (12 cards), ledger_outer.jsonl (23 rows), OUTER_STATUS.md, race.py, cands/}, results mirrored to lab/results/vol/outer_r{1..5}/."
+}

@@ -1,0 +1,104 @@
+{
+ "model": "Qwen/Qwen2-0.5B",
+ "gpu": "NVIDIA H100 80GB HBM3",
+ "kernel": "byo_kernel.cu",
+ "label": "",
+ "runs": [
+  {
+   "info": {
+    "defs": {
+     "H": 896,
+     "I": 4864,
+     "NH": 14,
+     "NKV": 2,
+     "HD": 64,
+     "NL": 24,
+     "V": 151936,
+     "CAP": 4400,
+     "G": 132,
+     "T": 1024,
+     "QKV_BIAS": 1,
+     "EPS": "1e-06f",
+     "ATT_SCALE": "0.125f",
+     "OPT": "31"
+    },
+    "tied": true,
+    "qkv_bias": true,
+    "compile_s": 0.0,
+    "blocks_per_sm": 1,
+    "weight_bytes": 987922432,
+    "param_bytes": 988065536,
+    "barriers": 120,
+    "jobs": 121,
+    "kernel_lines": 607,
+    "wpr": {
+     "qkv": 3,
+     "o": 4,
+     "gu": 1,
+     "d": 4,
+     "lm": 1
+    }
+   },
+   "judge": {
+    "positions": 53,
+    "same_next_token": 53,
+    "worst_rel_error": 2.846904862963129e-06,
+    "smallest_ref_margin": 0.02936840057373047,
+    "passed": true,
+    "wide_same": 53,
+    "wide_err": 2.846904862963129e-06
+   },
+   "judge_wide": {
+    "positions": 53,
+    "same_next_token": 53,
+    "worst_rel_error": 2.846904862963129e-06,
+    "smallest_ref_margin": 0.02936840057373047,
+    "passed": true
+   },
+   "time": {
+    "complete_call_us": 719.2610000288369,
+    "pipelined_call_us": 753.6949699999694,
+    "kernel_event_us": 763.3279860019684,
+    "launch_count": 1,
+    "samples": 100,
+    "floor_us": 294.944936119403,
+    "pct_of_limit": 39.13319683152655
+   },
+   "repeats": [
+    753.4049399998822,
+    753.4034299999347,
+    754.7839199992268,
+    755.5628699992667,
+    755.5153700002394
+   ],
+   "contexts": {
+    "128": {
+     "complete_call_us": 768.8700000016979,
+     "pipelined_call_us": 760.6967500009887,
+     "kernel_event_us": 765.2480006217957,
+     "launch_count": 1,
+     "samples": 40
+    },
+    "1024": {
+     "complete_call_us": 797.5565000037932,
+     "pipelined_call_us": 788.6938000012833,
+     "kernel_event_us": 792.8959727287292,
+     "launch_count": 1,
+     "samples": 40
+    },
+    "4096": {
+     "complete_call_us": 950.1760000603099,
+     "pipelined_call_us": 942.1506749987429,
+     "kernel_event_us": 948.7520158290863,
+     "launch_count": 1,
+     "samples": 40
+    }
+   }
+  }
+ ],
+ "reference": {
+  "prompt": "The capital of France is",
+  "tokens": 53,
+  "text": "The capital of France is Paris. It is the largest city in France and the second largest in Europe. It is the capital of the Fifth Republic, the country's second largest country. It is the capital of the Fifth Republic, the country's second largest country."
+ }
+}

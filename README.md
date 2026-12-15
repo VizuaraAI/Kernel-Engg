@@ -17,6 +17,10 @@ sends the code and shows the results, so you need a Modal account and Python 3 o
 
 We add a folder here after each lecture is taught.
 
+## AI Written Kernels
+
+[`AI-Written-Kernels`](AI-Written-Kernels) holds the five kernel hill climbs behind chapter 15 of the course book and lecture 24: an AI agent improving FlashAttention-3 (H100), FlashAttention-4 (B200), a public contest's projection kernels (H200), our own decode megakernel (H100), and a Metal decode engine (MacBook M1). Each experiment ships the kernel at every kept step, the race ledgers of the inner loop (the model's own ideas) and the outer loop (ideas scouted from pull requests, papers, releases, compilers, and a contest's published winners), the scout cards, and the frozen judge that decided what survived. Start with [its README](AI-Written-Kernels/README.md) for the method and the scoreboard.
+
 ## Nvidia GPU Whitepapers
 
 * Blackwell Architecture: https://images.nvidia.com/aem-dam/Solutions/geforce/blackwell/nvidia-rtx-blackwell-gpu-architecture.pdf

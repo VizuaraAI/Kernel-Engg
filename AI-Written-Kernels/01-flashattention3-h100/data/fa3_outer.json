@@ -1,0 +1,286 @@
+{
+ "demo": "fa3_outer",
+ "title": "Outer loop: ideas from the outside world on FlashAttention-3",
+ "metric": "speed-up vs FlashAttention-3 3.0.1 (geomean of 8 shapes, H100, judge j6); y = control total x1.0288 x score",
+ "dates": "10 Dec 2026",
+ "start": {
+  "name": "c06_relay",
+  "y": 1.0288,
+  "loop": "inner"
+ },
+ "steps": [],
+ "attempts": [
+  {
+   "t": "2026-12-10 18:25:05",
+   "y": 1.0182,
+   "score_vs_control": 0.9897,
+   "mode": "smoke",
+   "valid": true,
+   "key": "6af120c361f7",
+   "loop": "outer",
+   "idea": "O1-l2-16mb",
+   "source": "https://github.com/Dao-AILab/flash-attention/pull/2989",
+   "promoted": false,
+   "cells": {
+    "nc1024": 0.9972,
+    "c2048": 0.9823
+   }
+  },
+  {
+   "t": "2026-12-10 18:26:04",
+   "y": 1.0271,
+   "score_vs_control": 0.9984,
+   "mode": "full",
+   "valid": true,
+   "key": "6af120c361f7",
+   "loop": "outer",
+   "idea": "O1-l2-16mb",
+   "source": "https://github.com/Dao-AILab/flash-attention/pull/2989",
+   "promoted": false,
+   "cells": {
+    "nc1024": 0.9999,
+    "nc2048": 1.0002,
+    "nc4096": 1.0005,
+    "nc8192": 1.0,
+    "nc16384": 1.0016,
+    "c2048": 0.9758,
+    "c4096": 0.996,
+    "c16384": 1.0135
+   }
+  },
+  {
+   "t": "2026-12-10 18:28:37",
+   "y": 1.0255,
+   "score_vs_control": 0.9968,
+   "mode": "full",
+   "valid": true,
+   "key": "d2a42e9d528b",
+   "loop": "outer",
+   "idea": "O1-l2-16mb",
+   "source": "https://github.com/Dao-AILab/flash-attention/pull/2989",
+   "promoted": false,
+   "cells": {
+    "nc1024": 1.0015,
+    "nc2048": 1.0019,
+    "nc4096": 1.0007,
+    "nc8192": 1.0,
+    "nc16384": 1.0052,
+    "c2048": 0.9958,
+    "c4096": 0.9684,
+    "c16384": 1.0018
+   }
+  },
+  {
+   "t": "2026-12-10 18:29:32",
+   "y": 1.025,
+   "score_vs_control": 0.9963,
+   "mode": "full",
+   "valid": true,
+   "key": "6af120c361f7",
+   "loop": "outer",
+   "idea": "O1-l2-16mb",
+   "source": "https://github.com/Dao-AILab/flash-attention/pull/2989",
+   "promoted": false,
+   "cells": {
+    "nc1024": 1.0015,
+    "nc2048": 0.9997,
+    "nc4096": 0.9999,
+    "nc8192": 1.0002,
+    "nc16384": 0.9973,
+    "c2048": 0.9774,
+    "c4096": 0.998,
+    "c16384": 0.997
+   }
+  },
+  {
+   "t": "2026-12-10 18:31:51",
+   "y": 1.0212,
+   "score_vs_control": 0.9926,
+   "mode": "smoke",
+   "valid": true,
+   "key": "d7549fa2c58d",
+   "loop": "outer",
+   "idea": "O2-sched-priming",
+   "source": "https://github.com/Dao-AILab/flash-attention/pull/3010",
+   "promoted": false,
+   "cells": {
+    "nc1024": 0.9991,
+    "c2048": 0.9861
+   }
+  },
+  {
+   "t": "2026-12-10 18:32:36",
+   "y": 1.0153,
+   "score_vs_control": 0.9869,
+   "mode": "full",
+   "valid": true,
+   "key": "d7549fa2c58d",
+   "loop": "outer",
+   "idea": "O2-sched-priming",
+   "source": "https://github.com/Dao-AILab/flash-attention/pull/3010",
+   "promoted": false,
+   "cells": {
+    "nc1024": 1.0005,
+    "nc2048": 0.9994,
+    "nc4096": 0.9995,
+    "nc8192": 0.9999,
+    "nc16384": 0.9971,
+    "c2048": 0.9803,
+    "c4096": 0.9757,
+    "c16384": 0.944
+   }
+  },
+  {
+   "t": "2026-12-10 18:35:20",
+   "y": 1.0216,
+   "score_vs_control": 0.9931,
+   "mode": "smoke",
+   "valid": true,
+   "key": "e6e89e675134",
+   "loop": "outer",
+   "idea": "O2-sched-priming",
+   "source": "https://github.com/Dao-AILab/flash-attention/pull/3010",
+   "promoted": false,
+   "cells": {
+    "nc1024": 0.9983,
+    "c2048": 0.9879
+   }
+  },
+  {
+   "t": "2026-12-10 18:39:41",
+   "y": 1.0237,
+   "score_vs_control": 0.9951,
+   "mode": "smoke",
+   "valid": true,
+   "key": "11eaf935ffe2",
+   "loop": "outer",
+   "idea": "O2-sched-priming",
+   "source": "https://github.com/Dao-AILab/flash-attention/pull/3010",
+   "promoted": false,
+   "cells": {
+    "nc1024": 1.0009,
+    "c2048": 0.9894
+   }
+  },
+  {
+   "t": "2026-12-10 18:45:18",
+   "y": null,
+   "score_vs_control": null,
+   "mode": "smoke",
+   "valid": false,
+   "key": "001e60ed2179",
+   "loop": "outer",
+   "idea": "O3-roundedP-condrescale",
+   "source": "https://github.com/Dao-AILab/flash-attention/pull/3024",
+   "promoted": false,
+   "cells": {
+    "nc1024": 0.9468,
+    "c2048": 0.9725
+   }
+  },
+  {
+   "t": "2026-12-10 18:47:54",
+   "y": null,
+   "score_vs_control": null,
+   "mode": "smoke",
+   "valid": false,
+   "key": "7b491268a07c",
+   "loop": "outer",
+   "idea": "O3-roundedP-condrescale",
+   "source": "https://github.com/Dao-AILab/flash-attention/pull/3024",
+   "promoted": false,
+   "cells": {
+    "nc1024": 0.9456,
+    "c2048": 0.9843
+   }
+  }
+ ],
+ "tried": [
+  {
+   "idea": "O1-l2-16mb",
+   "source": "https://github.com/Dao-AILab/flash-attention/pull/2989",
+   "what": "Causal scheduler: size the groups of heads kept together in L2 for 16 MB of K and V instead of 32 MB (and, the other way, 64 MB)",
+   "why": "An open FlashAttention PR measured 16 MB as the best budget for FA4's Hopper scheduler",
+   "result": "16 MB: c2048 -2.4%, c4096 -0.4%; 64 MB: c4096 -3.2%. FA3's 32 MB is already the best value on both sides",
+   "diff": [
+    [
+     "-",
+     "int const size_l2 = 32 * 1024 * 1024;  // 32 MB for K & V"
+    ],
+    [
+     "+",
+     "int const size_l2 = 16 * 1024 * 1024;  // [outer:O1] 16 MB for K & V"
+    ]
+   ]
+  },
+  {
+   "idea": "O2-sched-priming",
+   "source": "https://github.com/Dao-AILab/flash-attention/pull/3010",
+   "what": "The first 'your turn' signal to warp group 1 comes from the last warp group instead of from warp group 1 itself",
+   "why": "An open PR says FA3's start-up breaks a PTX rule (arrive and then sync on one barrier in one phase)",
+   "result": "Behaviour identical, but the compiler reorders the causal loop's softmax (same 469 instructions, 193 moved): causal -2.0 to -5.6%, full x0.9869",
+   "diff": [
+    [
+     "-",
+     "if (warp_group_idx == 1) {"
+    ],
+    [
+     "+",
+     "if (warp_group_idx == NumMmaWarpGroups) {"
+    ]
+   ]
+  },
+  {
+   "idea": "O3-roundedP-condrescale",
+   "source": "https://github.com/Dao-AILab/flash-attention/pull/3024",
+   "what": "Skip the output rescale unless the row maximum grew by more than 2^8, and correct the denominator for the rounded P the GEMM reads",
+   "why": "FlashAttention-4's conditional rescale, with the rounded-P normalizer FA4 merged on 4 Dec 2026 to fix the accuracy loss the inner loop hit in round 1",
+   "result": "Slower (nc1024 -5.4%, c2048 -1.6 to -2.8%) and still outside the error bound on one random block (max error 1.8x FA3's)",
+   "diff": [
+    [
+     "+",
+     "o_rescale = __any_sync(0xffffffff, need);"
+    ],
+    [
+     "+",
+     "float const p_top = exp2f(row_max(mi) * softmax_scale_log2 - ref_scaled);"
+    ],
+    [
+     "+",
+     "float const delta = __bfloat162float(__float2bfloat16_rn(p_top)) - p_top;"
+    ],
+    [
+     "+",
+     "if (quad_leader) { row_delta(mi) += delta; }"
+    ],
+    [
+     "+",
+     "if (o_rescale) { rescale_o(acc_o, scores_scale); }"
+    ]
+   ]
+  }
+ ],
+ "ideas_found": 16,
+ "ideas_tried": 3,
+ "promoted": 0,
+ "final": {
+  "control": "c06_relay",
+  "key": "1f90e552bb49",
+  "promoted_in_outer_loop": 0,
+  "lab_final_run": false,
+  "note": "Nothing was promoted, so lab.py final was not rerun; these are the direct races of c06_relay against FA3 3.0.1 from 20 Nov 2026 12:40 IST, which still describe the control",
+  "measured": "2026-11-20",
+  "direct_vs_fa3": {
+   "scored_repeat_0": 1.0336,
+   "scored_repeat_1": 1.033,
+   "scored_repeat_2": 1.0319,
+   "scored_cold": 1.0355,
+   "scored_fresh": 1.031,
+   "old_heldout": 1.0371,
+   "fresh_heldout_0": 1.0321,
+   "fresh_heldout_1": 1.0341,
+   "fresh_heldout_cold": 1.0307
+  },
+  "product_of_steps": 1.0288
+ }
+}

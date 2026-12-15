@@ -1,0 +1,58 @@
+
+Loading weights:   0%|          | 0/272 [00:00<?, ?it/s]
+Loading weights:  38%|███▊      | 104/272 [00:00<00:00, 1030.91it/s]
+Loading weights:  97%|█████████▋| 263/272 [00:00<00:00, 1353.55it/s]
+Loading weights: 100%|██████████| 272/272 [00:00<00:00, 1322.38it/s]
+BUILT relacq {"name": "relacq", "kernel": "cands/relacq.cu", "define": ["OPT=15", "UNROLL=2", "DOT=1", "RELACQ=1", "TAG=rq"]}
+BUILT relacq2 {"name": "relacq2", "kernel": "cands/relacq.cu", "define": ["OPT=15", "UNROLL=2", "DOT=1", "RELACQ=1", "TAG=rq2"]}
+BUILT rqpf {"name": "rqpf", "kernel": "cands/pdl_pf.cu", "define": ["OPT=15", "UNROLL=2", "DOT=1", "RELACQ=1", "PF=1", "TAG=rqpf"]}
+BUILT ctrl {"name": "ctrl", "kernel": "byo_kernel.cu", "define": ["OPT=15", "UNROLL=2", "DOT=1", "TAG=ctrl"]}
+[transformers] `past_key_values`/`cache_params` are deprecated. Use `cache` instead.
+/usr/local/lib/python3.13/site-packages/torch/nn/modules/module.py:1794: FutureWarning: `past_key_values` is deprecated and will be removed in version 5.40.0 for `LlamaForCausalLM.forward`. Use `cache` instead.
+  return forward_call(*args, **kwargs)
+ARM relacq {"positions": 53, "same_next_token": 53, "worst_rel_error": 3.399823071958963e-06, "smallest_ref_margin": 0.0462799072265625, "passed": true, "wide_same": 53, "wide_err": 2.895603074648534e-06}
+ARM relacq2 {"positions": 53, "same_next_token": 53, "worst_rel_error": 3.399823071958963e-06, "smallest_ref_margin": 0.0462799072265625, "passed": true, "wide_same": 53, "wide_err": 2.895603074648534e-06}
+ARM rqpf {"positions": 53, "same_next_token": 53, "worst_rel_error": 3.399823071958963e-06, "smallest_ref_margin": 0.0462799072265625, "passed": true, "wide_same": 53, "wide_err": 2.895603074648534e-06}
+ARM ctrl {"positions": 53, "same_next_token": 53, "worst_rel_error": 3.399823071958963e-06, "smallest_ref_margin": 0.0462799072265625, "passed": true, "wide_same": 53, "wide_err": 2.895603074648534e-06}
+BLOCK aa_rq relacq 552.21 503.97
+BLOCK aa_rq relacq2 552.55 504.46
+BLOCK aa_rq relacq2 556.11 506.74
+BLOCK aa_rq relacq 557.4 509.3
+BLOCK aa_rq relacq2 553.97 504.21
+BLOCK aa_rq relacq 552.63 504.34
+BLOCK aa_rq relacq 552.39 503.5
+BLOCK aa_rq relacq2 555.65 507.27
+RACE aa_rq relacq 552.5 vs relacq2 554.8 ratio 1.0042
+BLOCK rq_then_pf relacq 552.07 504.23
+BLOCK rq_then_pf rqpf 556.15 509.12
+BLOCK rq_then_pf rqpf 557.9 509.72
+BLOCK rq_then_pf relacq 552.31 504.83
+BLOCK rq_then_pf rqpf 555.96 509.94
+BLOCK rq_then_pf relacq 552.69 503.79
+BLOCK rq_then_pf relacq 552.4 503.96
+BLOCK rq_then_pf rqpf 556.25 509.75
+RACE rq_then_pf relacq 552.4 vs rqpf 556.2 ratio 1.007
+BLOCK rq_total ctrl 609.64 561.92
+BLOCK rq_total relacq 552.6 503.86
+BLOCK rq_total relacq 556.75 509.43
+BLOCK rq_total ctrl 611.75 563.83
+BLOCK rq_total relacq 556.75 508.71
+BLOCK rq_total ctrl 608.98 560.31
+BLOCK rq_total ctrl 609.71 562.18
+BLOCK rq_total relacq 552.43 505.18
+RACE rq_total ctrl 609.7 vs relacq 554.7 ratio 0.9098
+BLOCK rqpf_total ctrl 607.92 561.09
+BLOCK rqpf_total rqpf 555.16 510.36
+BLOCK rqpf_total rqpf 555.41 511.4
+BLOCK rqpf_total ctrl 609.75 562.51
+BLOCK rqpf_total rqpf 556.53 509.96
+BLOCK rqpf_total ctrl 609.01 561.57
+BLOCK rqpf_total ctrl 608.4 560.49
+BLOCK rqpf_total rqpf 556.16 510.05
+RACE rqpf_total ctrl 608.7 vs rqpf 555.8 ratio 0.9131
+wrote /out/outer_r2/races.json
+decode_eager_0 inductor: {"backend": "inductor", "post_grad_sha256": "cab96e5ef6cbd8a878e2b282790c3f21cbd8ef2dfcaf777666936bfb561fc026", "hoist_params": false, "cudnn_sdp_enabled": true, "complete_call_us": 1781.4600000036762, "pipelined_call_us": 1305.8629899998664, "launch_count": 569, "kernel_duration_us": 1303.173, "compile_s": 62.451199676, "inductor_fallback_ops": 0, "pct_sol_pipelined": 4.6
+decode_eager_0 megabake: {"backend": "megabake", "post_grad_sha256": "cab96e5ef6cbd8a878e2b282790c3f21cbd8ef2dfcaf777666936bfb561fc026", "hoist_params": false, "cudnn_sdp_enabled": true, "complete_call_us": 1245.3374999950029, "pipelined_call_us": 779.5256399998607, "launch_count": 1, "kernel_duration_us": 752.476, "compile_s": 32.58148158300001, "inductor_fallback_ops": 0, "pct_sol_pipelined": 7.
+wrote /out/outer_r2/megabake/report.json
+
+[exit 0]

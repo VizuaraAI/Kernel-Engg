@@ -1,0 +1,9 @@
+{
+ "name": "c05_nc_clc_emu11",
+ "key": "d9ef201a86c1",
+ "dir": "/Users/rajat/Desktop/Ramco Rise Claude 3/kernel-cohort-site/fa4-rsi-lab/control/c05_nc_clc_emu11",
+ "total": 1.0549235836447324,
+ "parent": "6afa09aae573",
+ "since": "2026-12-14 20:38:50",
+ "what": "[outer:o10] Non-causal bf16 d128 dense joins the CLC scheduler when past 2 cluster tiles per cluster (o9 near-miss, upstream #3062/#2909 family), with the FLAMIA-prompted per-path retune of non-causal exp2 emulation from every 12th to every 11th score pair"
+}

@@ -1,0 +1,292 @@
+{
+ "demo": "okc",
+ "title": "Muse Spark Open Kernel Challenge: muse_bf16_proj",
+ "metric": "speed-up vs SGLang (judge: CUDA-graph replays, cold L2, paired, geomean of 6 loads, H200); real okc check",
+ "baseline": 1.0,
+ "hardware": "1x H200 (the challenge judge)",
+ "dates": "27 Oct - 5 Nov 2026",
+ "steps": [
+  {
+   "t": "2026-10-27",
+   "name": "r00_starter",
+   "score": 0.9068,
+   "change": "Plain PyTorch, the organisers' starter",
+   "kind": "hand ladder (book chapters)",
+   "phase": "human",
+   "loop": "human",
+   "source": "lecture"
+  },
+  {
+   "t": "2026-10-27",
+   "name": "r01_naive",
+   "score": 0.0049,
+   "change": "One thread for each output",
+   "kind": "hand ladder (book chapters)",
+   "phase": "human",
+   "loop": "human",
+   "source": "lecture"
+  },
+  {
+   "t": "2026-10-27",
+   "name": "r02_coalesced",
+   "score": 0.0206,
+   "change": "Weights stored transposed so a warp reads neighbouring bytes",
+   "kind": "hand ladder (book chapters)",
+   "phase": "human",
+   "loop": "human",
+   "source": "lecture"
+  },
+  {
+   "t": "2026-10-27",
+   "name": "r03_splitk",
+   "score": 0.0655,
+   "change": "k split across blocks to fill all 132 SMs",
+   "kind": "hand ladder (book chapters)",
+   "phase": "human",
+   "loop": "human",
+   "source": "lecture"
+  },
+  {
+   "t": "2026-10-27",
+   "name": "r04_column",
+   "score": 0.2073,
+   "change": "One thread owns a column, tokens in shared memory",
+   "kind": "hand ladder (book chapters)",
+   "phase": "human",
+   "loop": "human",
+   "source": "lecture"
+  },
+  {
+   "t": "2026-10-27",
+   "name": "r06_tensor",
+   "score": 0.4033,
+   "change": "Tensor cores (mma.sync), W packed in register order",
+   "kind": "hand ladder (book chapters)",
+   "phase": "human",
+   "loop": "human",
+   "source": "lecture"
+  },
+  {
+   "t": "2026-10-27",
+   "name": "r07_onekernel",
+   "score": 0.4391,
+   "change": "Read the profile, fix the wait: one kernel per call",
+   "kind": "hand ladder (book chapters)",
+   "phase": "human",
+   "loop": "human",
+   "source": "lecture"
+  },
+  {
+   "t": "2026-10-27",
+   "name": "r08_blocks",
+   "score": 1.121,
+   "change": "A block for every 16 rows, sizes swept",
+   "kind": "hand ladder (book chapters)",
+   "phase": "human",
+   "loop": "human",
+   "source": "lecture"
+  },
+  {
+   "t": "2026-10-27",
+   "name": "r09_final",
+   "score": 1.2276,
+   "change": "Keep the faster of ours and SGLang's cuBLAS call, shape by shape",
+   "kind": "hand ladder (book chapters)",
+   "phase": "human",
+   "loop": "human",
+   "source": "lecture"
+  },
+  {
+   "t": "2026-10-27",
+   "name": "r10_cluster",
+   "score": 1.2383,
+   "change": "Hopper thread-block cluster for the router",
+   "kind": "hand ladder (book chapters)",
+   "phase": "human",
+   "loop": "human",
+   "source": "lecture"
+  },
+  {
+   "t": "2026-10-28 11:45",
+   "name": "r11_router",
+   "score": 1.2743,
+   "change": "Router agent: a dedicated router kernel at every token count",
+   "kind": "agent team (six roles, Opus)",
+   "phase": "team",
+   "loop": "inner",
+   "source": "agent"
+  },
+  {
+   "t": "2026-10-28 11:25",
+   "name": "r12_round1",
+   "score": 1.3022,
+   "change": "Round 1 merge: pooler/unpooler kernels from the compress and skinny agents",
+   "kind": "agent team (six roles, Opus)",
+   "phase": "team",
+   "loop": "inner",
+   "source": "agent"
+  },
+  {
+   "t": "2026-10-28 12:20",
+   "name": "r13_round2",
+   "score": 1.3591,
+   "change": "Round 2: 1-8 token shapes via quack kernels and 11-bit lossless weights (compress agent)",
+   "kind": "agent team (six roles, Opus)",
+   "phase": "team",
+   "loop": "inner",
+   "source": "agent"
+  },
+  {
+   "t": "2026-10-28 12:27",
+   "name": "r14_round2",
+   "score": 1.394,
+   "change": "Round 2: skinny agent's 16-32 token pooler/unpooler",
+   "kind": "agent team (six roles, Opus)",
+   "phase": "team",
+   "loop": "inner",
+   "source": "agent"
+  },
+  {
+   "t": "2026-10-28 17:13",
+   "name": "r15_round3",
+   "score": 1.3987,
+   "change": "Round 3: tile agent's pooler at 128/256 tokens",
+   "kind": "agent team (six roles, Opus)",
+   "phase": "team",
+   "loop": "inner",
+   "source": "agent"
+  },
+  {
+   "t": "2026-10-28 17:29",
+   "name": "r15f_round3",
+   "score": 1.4009,
+   "change": "All sources folded into one module so compile fits the 10-minute rule",
+   "kind": "agent team (six roles, Opus)",
+   "phase": "team",
+   "loop": "inner",
+   "source": "agent"
+  },
+  {
+   "t": "2026-10-28 18:49",
+   "name": "r17f_round3",
+   "score": 1.4078,
+   "change": "Round 3: skinny 32-token qkv_gate, compress 11-bit at 1-8 tokens",
+   "kind": "agent team (six roles, Opus)",
+   "phase": "team",
+   "loop": "inner",
+   "source": "agent"
+  },
+  {
+   "t": "2026-10-29 16:45",
+   "name": "r18af_round4",
+   "score": 1.4308,
+   "change": "Round 4: cuBLASLt configs on W^T for 32-256 tokens (tile agent)",
+   "kind": "agent team (six roles, Opus)",
+   "phase": "team",
+   "loop": "inner",
+   "source": "agent"
+  },
+  {
+   "t": "2026-10-29 17:46",
+   "name": "r18df_round4",
+   "score": 1.4535,
+   "change": "Round 4: 12-bit patch planes at 9-16 tokens, escape warps; submitted, board x1.4415",
+   "kind": "agent team (six roles, Opus)",
+   "phase": "team",
+   "loop": "inner",
+   "source": "agent"
+  },
+  {
+   "t": "2026-11-05 11:10",
+   "name": "1aaab07ea889",
+   "score": 1.4699,
+   "change": "Auto-research loop (Rohan Arun's runner): w32 + rq8 weight path, per-layer fallback; 4 real-judge runs mean; board x1.4856",
+   "kind": "loop",
+   "phase": "auto-research",
+   "loop": "inner",
+   "source": "agent"
+  }
+ ],
+ "attempts": [
+  {
+   "t": "2026-11-05 10:20:36",
+   "score": 1.4736,
+   "note": "9130db948f9d42f0",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-05 10:56:35",
+   "score": 1.4599,
+   "note": "f909f6312aba4e8a",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-05 11:02:52",
+   "score": 1.4707,
+   "note": "52acb543685f460c",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-05 11:03:27",
+   "score": 1.4358,
+   "note": "139efb6bb3c449dc",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-05 11:04:14",
+   "score": 1.4698,
+   "note": "2b0b32b1e7584601",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-05 11:04:35",
+   "score": 1.4488,
+   "note": "49f424844dba48ae",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-05 11:05:16",
+   "score": 1.4533,
+   "note": "aa9eaf4fb2c64b37",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-05 11:06:52",
+   "score": 1.4791,
+   "note": "abcd1ac6920a4090",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-05 12:34:33",
+   "score": 1.4498,
+   "note": "216015d9c92b49b8",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-05 12:35:50",
+   "score": 1.4718,
+   "note": "81eeb5765e7b453c",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-05 12:36:51",
+   "score": 1.4287,
+   "note": "4ceb5e11b5904a05",
+   "loop": "inner"
+  },
+  {
+   "t": "2026-11-05 12:38:04",
+   "score": 1.4823,
+   "note": "d09ee74f233d4e1a",
+   "loop": "inner"
+  }
+ ],
+ "board": {
+  "submitted_29oct": 1.4415,
+  "rank_29oct": "274 of 1,330",
+  "submitted_5nov": 1.4856,
+  "rank_5nov": "421 at submission",
+  "top": 1.637
+ },
+ "note": "Rungs r00-r10 written by hand from the book chapters (taught in L7-L10). r11-r18 by a six-role Opus agent team with a coordinator; the 5 Nov step by an auto-research loop. Hand rung r05_vec16 (0.18x) omitted: slower than r04."
+}

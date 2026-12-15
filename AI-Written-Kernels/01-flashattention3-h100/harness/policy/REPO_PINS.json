@@ -1,0 +1,12 @@
+{
+ "repo": "github.com/rohanarun/Auto-research-agent",
+ "commit": "bdd59df709d0b5353856b1cc39e116226c57f5d4",
+ "read": "2026-11-19",
+ "sha256": {
+  "GA_README.md": "9c29a6b8c5e8481473a974ffae71f95a7d3d357355168bb54176841ba5cc69dc",
+  "ResearchMethodsPolicy.md": "11bf02e005f1ca014f39e57265bd7ed9655f0358c0a5c4bc62a03a6a1380b95a",
+  "ResearchPolicy.md": "3c35edef8511d08716c94e81a3cec750ee426e017fb675130fbb3f9b641c2f4e",
+  "SharedAgentPolicy.md": "fc51c49e6af03f76b90b68006098a9bf543ce44c6f8d1ca08bf5706b9e1b2594",
+  "SharedContextPolicy.md": "c5444bcea37726dd4390058c29875d36e42e394fee11a8aa5e21043bb9799754"
+ }
+}

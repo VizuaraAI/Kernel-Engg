@@ -1,0 +1,10 @@
+[
+ {"name": "rq_then_wide0", "x": {"name": "relacq",  "kernel": "cands/relacq.cu","define": ["OPT=15","UNROLL=2","DOT=1","RELACQ=1","TAG=rq"]},
+                           "y": {"name": "rq-w0",   "kernel": "cands/relacq.cu","define": ["OPT=15","UNROLL=2","DOT=1","RELACQ=1","TAG=rqw0"], "wide_at": 0}},
+ {"name": "w0_then_pf",    "x": {"name": "rq-w0",   "kernel": "cands/relacq.cu","define": ["OPT=15","UNROLL=2","DOT=1","RELACQ=1","TAG=rqw0"], "wide_at": 0},
+                           "y": {"name": "rqpf-w0", "kernel": "cands/pdl_pf.cu","define": ["OPT=15","UNROLL=2","DOT=1","RELACQ=1","PF=1","TAG=rqpfw0"], "wide_at": 0}},
+ {"name": "rqw0_total",    "x": {"name": "ctrl",    "kernel": "byo_kernel.cu",  "define": ["OPT=15","UNROLL=2","DOT=1","TAG=ctrl"]},
+                           "y": {"name": "rq-w0",   "kernel": "cands/relacq.cu","define": ["OPT=15","UNROLL=2","DOT=1","RELACQ=1","TAG=rqw0"], "wide_at": 0}},
+ {"name": "rqpfw0_total",  "x": {"name": "ctrl",    "kernel": "byo_kernel.cu",  "define": ["OPT=15","UNROLL=2","DOT=1","TAG=ctrl"]},
+                           "y": {"name": "rqpf-w0", "kernel": "cands/pdl_pf.cu","define": ["OPT=15","UNROLL=2","DOT=1","RELACQ=1","PF=1","TAG=rqpfw0"], "wide_at": 0}}
+]

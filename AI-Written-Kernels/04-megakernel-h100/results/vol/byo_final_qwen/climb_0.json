@@ -1,0 +1,79 @@
+{
+ "model": "Qwen/Qwen2-0.5B",
+ "gpu": "NVIDIA H100 80GB HBM3",
+ "kernel": "byo_kernel.cu",
+ "label": "",
+ "runs": [
+  {
+   "info": {
+    "defs": {
+     "H": 896,
+     "I": 4864,
+     "NH": 14,
+     "NKV": 2,
+     "HD": 64,
+     "NL": 24,
+     "V": 151936,
+     "CAP": 512,
+     "G": 132,
+     "T": 1024,
+     "QKV_BIAS": 1,
+     "EPS": "1e-06f",
+     "ATT_SCALE": "0.125f",
+     "OPT": "0"
+    },
+    "tied": true,
+    "qkv_bias": true,
+    "compile_s": 2.2815952409999998,
+    "blocks_per_sm": 1,
+    "weight_bytes": 987922432,
+    "param_bytes": 988065536,
+    "barriers": 120,
+    "jobs": 121,
+    "kernel_lines": 607,
+    "wpr": {
+     "qkv": 1,
+     "o": 1,
+     "gu": 1,
+     "d": 1,
+     "lm": 1
+    }
+   },
+   "judge": {
+    "positions": 53,
+    "same_next_token": 53,
+    "worst_rel_error": 1.6953772501437925e-06,
+    "smallest_ref_margin": 0.02936840057373047,
+    "passed": true,
+    "wide_same": 53,
+    "wide_err": 1.6953772501437925e-06
+   },
+   "judge_wide": {
+    "positions": 53,
+    "same_next_token": 53,
+    "worst_rel_error": 1.6953772501437925e-06,
+    "smallest_ref_margin": 0.02936840057373047,
+    "passed": true
+   },
+   "time": {
+    "complete_call_us": 848.9850000001909,
+    "pipelined_call_us": 870.6766199999905,
+    "kernel_event_us": 861.6639971733093,
+    "launch_count": 1,
+    "samples": 100,
+    "floor_us": 294.944936119403,
+    "pct_of_limit": 33.875371101547
+   },
+   "repeats": [
+    870.0518799999912,
+    870.615819999987
+   ],
+   "contexts": {}
+  }
+ ],
+ "reference": {
+  "prompt": "The capital of France is",
+  "tokens": 53,
+  "text": "The capital of France is Paris. It is the largest city in France and the second largest in Europe. It is the capital of the Fifth Republic, the country's second largest country. It is the capital of the Fifth Republic, the country's second largest country."
+ }
+}

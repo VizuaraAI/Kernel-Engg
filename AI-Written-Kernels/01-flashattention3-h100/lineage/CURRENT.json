@@ -1,0 +1,9 @@
+{
+ "name": "c06_relay",
+ "key": "1f90e552bb49",
+ "dir": "/Users/rajat/Desktop/Ramco Rise Claude 3/kernel-cohort-site/fa-rsi-lab/control/c06_relay",
+ "total": 1.0287597580951668,
+ "parent": "b55358a0af89",
+ "since": "2026-11-20 08:17:05",
+ "what": "Tail relay as a second launch (A5r4): the control's kernel runs the first q-1 waves, a relay kernel runs the last W+r tiles spread evenly over all SMs, cut tiles merged with FA3's split-KV rule; on only when the saving beats the measured cost by 12 steps. Audit r4 fixes applied"
+}

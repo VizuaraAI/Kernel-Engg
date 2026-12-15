@@ -1,0 +1,320 @@
+{
+ "demo": "megakernel",
+ "title": "Bring your own megakernel vs MegaBake (and CUDA graphs)",
+ "metric": "time for one decoded token, batch 1, H100; speed-up = MegaBake time / ours",
+ "hardware": "1x H100 on Modal",
+ "dates": "29 Nov - 1 Dec 2026",
+ "models": [
+  {
+   "model": "SmolLM-135M",
+   "best": "OPT=15 UNROLL=2 DOT=1",
+   "x_vs_megabake": 1.481,
+   "x_vs_graph": 2.392,
+   "ours_us": 554.6,
+   "megabake_us": 821.4,
+   "graph_us": 1326.6,
+   "graph_launches": 569,
+   "floor_us": 80.3,
+   "judge": {
+    "positions": 53,
+    "same": 53,
+    "err": 0.000003399823071958963
+   },
+   "climb": [
+    {
+     "label": "the first kernel that passed the judge",
+     "us": 653.5,
+     "kept": true,
+     "tried": false
+    },
+    {
+     "label": "+ attention in three rounds",
+     "us": 655.3,
+     "kept": true,
+     "tried": false
+    },
+    {
+     "label": "+ sharing rows",
+     "us": 626.7,
+     "kept": true,
+     "tried": false
+    },
+    {
+     "label": "+ cheaper sums",
+     "us": 610.8,
+     "kept": true,
+     "tried": false
+    },
+    {
+     "label": "+ attention without meetings",
+     "us": 593.7,
+     "kept": true,
+     "tried": false
+    },
+    {
+     "label": "+ equal shares in the largest job",
+     "us": 572.9,
+     "kept": true,
+     "tried": false
+    },
+    {
+     "label": "tried: two reads in flight per thread",
+     "us": 554.5,
+     "kept": true,
+     "tried": true
+    },
+    {
+     "label": "tried: adding in pairs",
+     "us": 573.6,
+     "kept": false,
+     "tried": true
+    },
+    {
+     "label": "tried: 512 threads in a block, not 1,024",
+     "us": 654.6,
+     "kept": false,
+     "tried": true
+    },
+    {
+     "label": "tried: 66 blocks, not 132",
+     "us": 622.3,
+     "kept": false,
+     "tried": true
+    }
+   ],
+   "kernel_lines": 607
+  },
+  {
+   "model": "Qwen2-0.5B",
+   "best": "OPT=31 UNROLL=1 DOT=1",
+   "x_vs_megabake": 1.255,
+   "x_vs_graph": 1.779,
+   "ours_us": 745.1,
+   "megabake_us": 934.9,
+   "graph_us": 1325.9,
+   "graph_launches": 480,
+   "floor_us": 294.9,
+   "judge": {
+    "positions": 53,
+    "same": 53,
+    "err": 0.000002846904862963129
+   },
+   "climb": [
+    {
+     "label": "the first kernel that passed the judge",
+     "us": 870.4,
+     "kept": true,
+     "tried": false
+    },
+    {
+     "label": "+ attention in three rounds",
+     "us": 867,
+     "kept": true,
+     "tried": false
+    },
+    {
+     "label": "+ sharing rows",
+     "us": 830.6,
+     "kept": true,
+     "tried": false
+    },
+    {
+     "label": "+ cheaper sums",
+     "us": 802.5,
+     "kept": true,
+     "tried": false
+    },
+    {
+     "label": "+ attention without meetings",
+     "us": 790.6,
+     "kept": true,
+     "tried": false
+    },
+    {
+     "label": "+ equal shares in the largest job",
+     "us": 752,
+     "kept": true,
+     "tried": false
+    },
+    {
+     "label": "tried: two reads in flight per thread",
+     "us": 764.9,
+     "kept": false,
+     "tried": true
+    },
+    {
+     "label": "tried: adding in pairs",
+     "us": 777.9,
+     "kept": false,
+     "tried": true
+    },
+    {
+     "label": "tried: 512 threads in a block, not 1,024",
+     "us": 873.4,
+     "kept": false,
+     "tried": true
+    },
+    {
+     "label": "tried: 66 blocks, not 132",
+     "us": 854,
+     "kept": false,
+     "tried": true
+    }
+   ],
+   "kernel_lines": 607
+  },
+  {
+   "model": "DeepSeek-V3 draft 0.6B",
+   "best": "OPT=31 UNROLL=1 DOT=1",
+   "x_vs_megabake": 1.254,
+   "x_vs_graph": 1.744,
+   "ours_us": 738.7,
+   "megabake_us": 926.5,
+   "graph_us": 1288.2,
+   "graph_launches": 479,
+   "floor_us": 352,
+   "judge": {
+    "positions": 54,
+    "same": 54,
+    "err": 0.0000048433971642225515
+   },
+   "climb": [
+    {
+     "label": "the first kernel that passed the judge",
+     "us": 847.4,
+     "kept": true,
+     "tried": false
+    },
+    {
+     "label": "+ attention in three rounds",
+     "us": 849.4,
+     "kept": true,
+     "tried": false
+    },
+    {
+     "label": "+ sharing rows",
+     "us": 809.9,
+     "kept": true,
+     "tried": false
+    },
+    {
+     "label": "+ cheaper sums",
+     "us": 782.1,
+     "kept": true,
+     "tried": false
+    },
+    {
+     "label": "+ attention without meetings",
+     "us": 772.1,
+     "kept": true,
+     "tried": false
+    },
+    {
+     "label": "+ equal shares in the largest job",
+     "us": 732.6,
+     "kept": true,
+     "tried": false
+    },
+    {
+     "label": "tried: two reads in flight per thread",
+     "us": 742.4,
+     "kept": false,
+     "tried": true
+    },
+    {
+     "label": "tried: adding in pairs",
+     "us": 757.9,
+     "kept": false,
+     "tried": true
+    },
+    {
+     "label": "tried: 512 threads in a block, not 1,024",
+     "us": 850.4,
+     "kept": false,
+     "tried": true
+    },
+    {
+     "label": "tried: 66 blocks, not 132",
+     "us": 828.6,
+     "kept": false,
+     "tried": true
+    }
+   ],
+   "kernel_lines": 607
+  },
+  {
+   "model": "SmolLM-1.7B",
+   "best": "OPT=31 UNROLL=1 DOT=2",
+   "x_vs_megabake": 1.205,
+   "x_vs_graph": 1.438,
+   "ours_us": 1519.1,
+   "megabake_us": 1830.8,
+   "graph_us": 2183.8,
+   "graph_launches": 407,
+   "floor_us": 1021.7,
+   "judge": {
+    "positions": 53,
+    "same": 53,
+    "err": 0.000003226007265766384
+   },
+   "climb": [
+    {
+     "label": "the first kernel that passed the judge",
+     "us": 1603.3,
+     "kept": true,
+     "tried": false
+    },
+    {
+     "label": "+ attention in three rounds",
+     "us": 1655.6,
+     "kept": true,
+     "tried": false
+    },
+    {
+     "label": "+ sharing rows",
+     "us": 1620.3,
+     "kept": true,
+     "tried": false
+    },
+    {
+     "label": "+ cheaper sums",
+     "us": 1557.5,
+     "kept": true,
+     "tried": false
+    },
+    {
+     "label": "+ attention without meetings",
+     "us": 1534.6,
+     "kept": true,
+     "tried": false
+    },
+    {
+     "label": "+ equal shares in the largest job",
+     "us": 1568.7,
+     "kept": true,
+     "tried": false
+    },
+    {
+     "label": "tried: two reads in flight per thread",
+     "us": 1544.9,
+     "kept": false,
+     "tried": true
+    },
+    {
+     "label": "tried: adding in pairs",
+     "us": 1494.8,
+     "kept": true,
+     "tried": true
+    },
+    {
+     "label": "tried: 66 blocks, not 132",
+     "us": 1680.1,
+     "kept": false,
+     "tried": true
+    }
+   ],
+   "kernel_lines": 607
+  }
+ ],
+ "note": "Climb is a scripted ladder: each step one idea, judged (53 positions token-identical) then timed; tried ideas that did not help are kept as attempts. vLLM/SGLang not yet measured on these models."
+}

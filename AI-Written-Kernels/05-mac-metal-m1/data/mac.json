@@ -1,0 +1,346 @@
+{
+ "demo": "mac",
+ "title": "A from-scratch SmolLM-135M engine on a MacBook Air M1 GPU, and an AI loop on its matvec kernel",
+ "metric": "decode tokens/s, SmolLM-135M fp16 weights, batch 1, greedy, 4 prompts x 64 tokens, MacBook Air M1 (7-core GPU); kernel_geomean = cumulative geometric-mean kernel speed-up over the 5 real shapes vs v0",
+ "hardware": "MacBook Air M1, 8 GB, 7-core GPU, macOS 13.0",
+ "dates": "10-12 Dec 2026",
+ "baseline": 32.62,
+ "steps": [
+  {
+   "t": "2026-12-10T18:14:33+0530",
+   "name": "One SIMD-group per row",
+   "y": 121.42,
+   "y_judge": 130.2,
+   "kernel_geomean": 4.751,
+   "what": "32 threads now share each output row: neighbouring threads read neighbouring weights, and simd_sum adds their 32 partial sums.",
+   "why": "In v0 each thread walked its own row, so at any moment the 32 threads of a SIMD-group touched 32 addresses about 1 KB apart. Reads were scattered and the kernel reached only 4 to 13 GB/s.",
+   "kind": "knob",
+   "loop": "inner",
+   "source": "inner",
+   "diff": [
+    [
+     "-",
+     "for (uint k = 0; k < K; k++) acc += float(w[k]) * x[k];"
+    ],
+    [
+     "+",
+     "uint row = tg * 4 + sg;"
+    ],
+    [
+     "+",
+     "for (uint k = ln; k < K; k += 32) acc += float(w[k]) * x[k];"
+    ],
+    [
+     "+",
+     "acc = simd_sum(acc);"
+    ],
+    [
+     "-",
+     "y[row] = acc;"
+    ],
+    [
+     "+",
+     "if (ln == 0) y[row] = acc;"
+    ]
+   ]
+  },
+  {
+   "t": "2026-12-10T18:18:19+0530",
+   "name": "Four weights per load (half4)",
+   "y": 143.15,
+   "y_judge": 153.23,
+   "kernel_geomean": 5.723,
+   "what": "Each thread loads four fp16 weights at once as a half4, with the matching float4 of x, and adds them with one dot.",
+   "why": "Each SIMD-group step now moves 256 bytes of weights instead of 64, so there are 4 times fewer load instructions for the same bytes.",
+   "kind": "knob",
+   "loop": "inner",
+   "source": "inner",
+   "diff": [
+    [
+     "-",
+     "device const half* w = W + (ulong)row * K;"
+    ],
+    [
+     "+",
+     "device const half4* w = (device const half4*)(W + (ulong)row * K);"
+    ],
+    [
+     "+",
+     "device const float4* x4 = (device const float4*)x;"
+    ],
+    [
+     "-",
+     "for (uint k = ln; k < K; k += 32) acc += float(w[k]) * x[k];"
+    ],
+    [
+     "+",
+     "for (uint k = ln; k < K4; k += 32) acc += dot(float4(w[k]), x4[k]);"
+    ]
+   ]
+  },
+  {
+   "t": "2026-12-10T18:31:35+0530",
+   "name": "Fully unrolled rows for K = 576 and 1536",
+   "y": 154.59,
+   "y_judge": 149.65,
+   "kernel_geomean": 5.905,
+   "what": "The loop over a row is unrolled at compile time for the two row lengths the model has, so every thread issues all of its loads (5 or 12) before it adds anything.",
+   "why": "With a loop the GPU waits on one load per trip; with all loads issued up front more bytes are in flight per thread, which is what a memory-bound kernel needs.",
+   "kind": "knob",
+   "loop": "inner",
+   "source": "inner",
+   "diff": [
+    [
+     "+",
+     "template <uint K4>"
+    ],
+    [
+     "+",
+     "inline float rowdot(device const half4* w, device const float4* x4, uint ln) {"
+    ],
+    [
+     "+",
+     "#pragma unroll"
+    ],
+    [
+     "+",
+     "a[i] = (k < K4) ? dot(float4(w[k]), x4[k]) : 0.0f;"
+    ],
+    [
+     "-",
+     "for (uint k = ln; k < K4; k += 32) acc += dot(float4(w[k]), x4[k]);"
+    ],
+    [
+     "+",
+     "if (K == 576) acc = rowdot<144>(w, x4, ln);"
+    ],
+    [
+     "+",
+     "else if (K == 1536) acc = rowdot<384>(w, x4, ln);"
+    ]
+   ]
+  },
+  {
+   "t": "2026-12-10T19:10:36+0530",
+   "name": "One-token lookahead (engine)",
+   "y": 173.69,
+   "y_judge": 178.23,
+   "kernel_geomean": 5.905,
+   "what": "The host encodes and commits step t+1 before it waits for token t. The next token id stays on the GPU (argmax writes it, embed reads it), so the result is identical; the CPU still sees each token, one step later.",
+   "why": "Before, the GPU sat idle while the CPU encoded the next 424 dispatches (about 0.8 ms a token). Apple's Metal Best Practices Guide warns about CPU-GPU sync stalls, and MacPaw (arXiv 2610.31479, Oct 2026) measured 6.04 ms vs 6.53 ms per token from the same overlap in mlx-lm.",
+   "kind": "port",
+   "loop": "outer",
+   "source": "https://developer.apple.com/library/archive/documentation/3DDrawing/Conceptual/MTLBestPracticesGuide/CommandBuffers.html ; https://arxiv.org/abs/2610.31479",
+   "diff": [
+    [
+     "-",
+     "if (sync || (refLogits && ndone < nref)) {"
+    ],
+    [
+     "+",
+     "if (sync == 2 && !checking) {"
+    ],
+    [
+     "+",
+     "if (prev) { [prev waitUntilCompleted]; volatile int t = tok[pos]; (void)t; }"
+    ],
+    [
+     "+",
+     "} else if (sync || checking) {"
+    ],
+    [
+     "+",
+     "prev = cb;"
+    ]
+   ]
+  },
+  {
+   "t": "2026-12-14 21:04",
+   "name": "fused_qkv",
+   "y": 176.8,
+   "kind": "port",
+   "loop": "outer",
+   "what": "One dispatch computes Q, K and V instead of three",
+   "why": "Kept 14 Dec, three of three sandwiches at \u00d71.0177 on a quiet machine (loadavg 1.9). Sessions on this laptop drift a few percent, so the ratio is the claim; plotted here carried to the 10 Dec session's scale (\u2248177 tok/s, 79% of the ceiling). The two llama.cpp fusion cards from a 3-day-old commit raced the same night and lost.",
+   "diff": [
+    [
+     "+",
+     "// one encoder pass: [q|k|v] = W_qkv x  (3 dispatches -> 1)"
+    ],
+    [
+     "+",
+     "fuseQKV: rows 0..575 -> q, 576..1151 -> k|v halves"
+    ],
+    [
+     "+",
+     "// retried from a 2/3 near-miss after arXiv 2611.14545 measured the fused form"
+    ]
+   ],
+   "source": "arXiv 2611.14545 + the 10 Dec E4 near-miss"
+  }
+ ],
+ "attempts": [
+  {
+   "t": "2026-12-10T18:14:33+0530",
+   "y": 130.2,
+   "loop": "inner",
+   "promoted": true,
+   "name": "one SIMD-group of 32 threads per output row: neighbouring lanes read neighbourin",
+   "valid": true,
+   "kernel_geomean_vs_control": 4.7511
+  },
+  {
+   "t": "2026-12-10T18:18:19+0530",
+   "y": 153.23,
+   "loop": "inner",
+   "promoted": true,
+   "name": "each lane loads 4 weights at once (half4, 8 bytes) and the matching float4 of x",
+   "valid": true,
+   "kernel_geomean_vs_control": 1.2046
+  },
+  {
+   "t": "2026-12-10T18:20:22+0530",
+   "y": 146.11,
+   "loop": "inner",
+   "promoted": false,
+   "name": "each lane loads 8 weights per step (two half4, 16 bytes), so a SIMD-group covers",
+   "valid": true,
+   "kernel_geomean_vs_control": 1.0451
+  },
+  {
+   "t": "2026-12-10T18:25:51+0530",
+   "y": 144.7,
+   "loop": "inner",
+   "promoted": false,
+   "name": "each lane loads 8 weights per step (two half4, 16 bytes), so a SIMD-group covers",
+   "valid": true,
+   "kernel_geomean_vs_control": 0.9869
+  },
+  {
+   "t": "2026-12-10T18:29:16+0530",
+   "y": 140.74,
+   "loop": "inner",
+   "promoted": false,
+   "name": "each SIMD-group computes 4 rows at once: a lane loads one float4 of x and reuses",
+   "valid": true,
+   "kernel_geomean_vs_control": 0.9816
+  },
+  {
+   "t": "2026-12-10T18:31:35+0530",
+   "y": 149.65,
+   "loop": "inner",
+   "promoted": true,
+   "name": "unroll the row loop completely for K=576 and K=1536 so every lane issues all its",
+   "valid": true,
+   "kernel_geomean_vs_control": 1.0317
+  },
+  {
+   "t": "2026-12-10T18:33:21+0530",
+   "y": 151.07,
+   "loop": "inner",
+   "promoted": false,
+   "name": "2 rows (2 SIMD-groups) per threadgroup instead of 4: more, smaller threadgroups",
+   "valid": true,
+   "kernel_geomean_vs_control": 1.0117
+  },
+  {
+   "t": "2026-12-10T18:34:27+0530",
+   "y": 143.34,
+   "loop": "inner",
+   "promoted": false,
+   "name": "16 lanes per row (2 rows per SIMD-group), fully unrolled: K=576 gives exactly 9 ",
+   "valid": true,
+   "kernel_geomean_vs_control": 1.0105
+  },
+  {
+   "t": "2026-12-10T19:01:51+0530",
+   "y": 149.42,
+   "loop": "inner",
+   "promoted": false,
+   "name": "tile the input vector: copy x into threadgroup memory once per threadgroup, then",
+   "valid": true,
+   "kernel_geomean_vs_control": 0.9622
+  },
+  {
+   "t": "2026-12-10T19:05:37+0530",
+   "y": 153.83,
+   "loop": "outer",
+   "promoted": false,
+   "name": "llama.cpp f16 matvec layout: 2 rows per threadgroup, 4 SIMD-groups split K, each",
+   "valid": true,
+   "kernel_geomean_vs_control": 0.9998
+  },
+  {
+   "t": "2026-12-10T19:06:57+0530",
+   "y": 151.55,
+   "loop": "outer",
+   "promoted": false,
+   "name": "llama.cpp's K-split on our half4 lanes: 4 SIMD-groups (128 lanes) share each row",
+   "valid": true,
+   "kernel_geomean_vs_control": 0.9699
+  },
+  {
+   "t": "2026-12-10T19:07:54+0530",
+   "y": 146.56,
+   "loop": "outer",
+   "promoted": false,
+   "name": "MLX gemv shape: each thread does 4 rows x 4 columns, 32 lanes along K, 8 SIMD-gr",
+   "valid": true,
+   "kernel_geomean_vs_control": 0.9306
+  },
+  {
+   "t": "2026-12-10T19:10:36+0530",
+   "y": 178.23,
+   "loop": "outer",
+   "promoted": true,
+   "name": "one-token lookahead: encode and commit step t+1 before the CPU waits for token t",
+   "valid": true,
+   "kernel_geomean_vs_control": null
+  },
+  {
+   "t": "2026-12-10T19:11:31+0530",
+   "y": 182.35,
+   "loop": "outer",
+   "promoted": false,
+   "name": "fuse q|k|v into one 960-row matvec and gate|up into one 3072-row matvec (weights",
+   "valid": true,
+   "kernel_geomean_vs_control": null
+  },
+  {
+   "t": "2026-12-10T19:12:32+0530",
+   "y": 169.88,
+   "loop": "outer",
+   "promoted": false,
+   "name": "concurrent compute encoder with barriers only where data flows, so the independe",
+   "valid": true,
+   "kernel_geomean_vs_control": null
+  },
+  {
+   "t": "2026-12-14 21:04",
+   "y": 176.8,
+   "valid": true,
+   "loop": "outer",
+   "promoted": true
+  }
+ ],
+ "refs": {
+  "pytorch_cpu_tps": 27.87,
+  "pytorch_cpu_tps_per_prompt": [
+   17.18,
+   27.12,
+   35.31,
+   31.89
+  ],
+  "pytorch_cpu_note": "transformers 4.49, torch 2.10, float32, CPU, 4 threads, warm-up run first; mean over the 4 prompts of 63 decode steps each",
+  "llamacpp_tps": 132.2,
+  "bandwidth_limit_tps": 223.2,
+  "measured_GBps": 60.03,
+  "measured_note": "median of 25 runs of a float4 copy kernel over 128 MB (bytes read + written); a float4 read-only kernel gave 60.48 GB/s",
+  "bytes_per_token": 268959744,
+  "bytes_note": "fp16 weights read once per decode step: 30 layers x (q,k,v,o,gate,up,down) + the tied LM head; the KV cache adds under 1%",
+  "theoretical_GBps": 68.26,
+  "theoretical_limit_tps": 253.8,
+  "best_kernel_GBps_lm_head": 64.9,
+  "llamacpp_note": "llama.cpp 7de1119 built from source with Metal, F16 GGUF, llama-bench tg64, mean of 2 x 10 reps interleaved with our engine (ours 165.6 in the same session); bench/llamacpp.json"
+ }
+}

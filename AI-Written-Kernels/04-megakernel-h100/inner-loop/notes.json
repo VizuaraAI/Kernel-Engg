@@ -1,0 +1,26 @@
+{
+ "keys": {
+  "mk.phase_caption": "SmolLM-135M, one token, with a timer in every block. An average block spends 70% of the launch doing its own work, 18% waiting at barriers for the slowest block, and 8% in the barriers themselves. Timing every block makes the launch a little slower than in Chapter 7.",
+  "meta.cost": "$19.20"
+ },
+ "phases": [
+  {
+   "label": "a block doing its own work",
+   "us": 565.1,
+   "pct": 70.4,
+   "kind": "work"
+  },
+  {
+   "label": "waiting for the slowest block",
+   "us": 142.5,
+   "pct": 17.8,
+   "kind": "wait"
+  },
+  {
+   "label": "inside the 92 barriers",
+   "us": 65.8,
+   "pct": 8.2,
+   "kind": "barrier"
+  }
+ ]
+}

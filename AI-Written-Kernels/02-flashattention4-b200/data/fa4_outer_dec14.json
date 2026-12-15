@@ -1,0 +1,29 @@
+{
+ "lab": "fa4",
+ "date": "2026-12-14",
+ "cards": 14,
+ "raced": 8,
+ "kept": [
+  {
+   "name": "c05_nc_clc_emu11",
+   "what": "Non-causal BF16 d128 dense joins the CLC scheduler once past 2 cluster tiles per cluster (o9's x1.0027 near-miss on 10 Dec, upstream #3062/#2909 family), combined with FLAMIA's retune-per-schedule principle: non-causal exp2 emulation every 11th score pair instead of every 12th. Under the static schedule 12 was optimal (o8); under CLC the optimum moved to 11 (o11 neighbours 10 and 12/1 both lose). nc4096/8192/16384 and 8 of 12 held-out nc shapes cross the gate onto CLC (+1.7..2.4%); nc1024/2048 stay static and flat; causal cells untouched",
+   "source_type": "paper",
+   "source_url": "https://arxiv.org/abs/2611.03344",
+   "source_date": "2026-11-02",
+   "step_ratio": 1.00751,
+   "races": [1.00699, 1.00776, 1.00777],
+   "heldout": 1.01093
+  }
+ ],
+ "final_direct_vs_stock": {
+  "races": [1.06021, 1.05395, 1.05456],
+  "heldout": 1.06481,
+  "fresh_heldout": 1.07958,
+  "heldout_races": [1.06333, 1.06629],
+  "fresh_heldout_races": [1.07497, 1.08421],
+  "what": "control c05_nc_clc_emu11 vs stock flash-attn-4 4.0.0b37, frozen judge f1, 14 Dec 2026 20:43-20:46 IST; all 7 races VALID"
+ },
+ "product_after": 1.05492,
+ "spend_usd": 5.09,
+ "notes": "Outer rounds o10-o12 on the world's last 4 days plus what the 10 Dec scout missed. Promoted 1 of 8 raced candidates. Honest losses, all 36/36 correctness checks passing: (1) wholesale upstream 4.0.0b43 (released 9 Dec) raced as one candidate lost x0.9937 to our c04 - the authors' latest weekly beta is 0.6% behind the loop's kernel on these cells, since #3062/#3017 were already ported here on 10 Dec and b43's new 192/64 non-causal register split hurts on B200 (consistent with our o3 measurement; #3216 and #2909 are still open upstream); (2) PR #2989 (merged 12 Dec) 16 MB LPT L2 budget lost x0.9972 on B200 (c16384 x0.9794) - the H100 value does not transfer, our 100 MB stands; (3) nvidia-cutlass-dsl 4.9.0 (2 Dec), staged on the volume and prepended per-arm with no judge change, lost x0.9899 overall with an honest split: non-causal faster (nc4096 x1.0059, nc8192 x1.0049) but causal-CLC much slower (c2048 x0.9457) - one worker process imports one cutlass, so a per-path DSL mix is not expressible; (4) o11 neighbours emu10 x0.9955, emu12s1 x0.9864, and causal emu 14->10 (prompted by b43's FP8 MUFU-bound note) x0.9853 - BF16 causal does not behave like FP8 causal. Also carded without racing: #3359 (host-side, invisible to the device-event timing by design), #3024 (ones-MMA normalizer, MXFP8-only), Joule-is-FLOP 2611.32440 (die-aware 63 MB reproduces the already-beaten 50 MB section sizes at our shapes; serpentine has no cross-section reuse to exploit), 2610.02229 fixed-shift softmax (deep numerical change, deferred), 2611.24437 SASS warp priority (needs post-compile SASS patching), SarvamAI X post of 2 Dec (MXFP8, precision change). A ~3 h network outage compressed all GPU work to 20:34-20:55 IST. The run ended on the rule, not the clock: o11 was three consecutive losing races, and the bounded o12 closed the last verified-but-unraced cards without a race, each for a checked reason - #3359 read in full (host-side only: detach() skipped only when requires_grad is false, and our judge builds inputs under no_grad, so the device stream is bit-identical; the frozen device-event protocol is blind to it by design), 2611.24437 checked against the pinned DSL's surface (no warp-priority or barrier-exemption op exists; the field is a SASS control encoding owned by ptxas - the paper itself ships a post-compile binary patcher - so it is not expressible as a candidate tree without judge edits), and a causal emu retune whose stated precondition an ncu profile disproved (c05's causal c4096 kernel is the same kernel in the same balance as c04's: tensor 74.6 vs 74.8%, XU 65.9 vs 66.1%, FMA 29.0 vs 29.1%, identical regs/grid/inst-count/stalls, all within +/-0.3% profiler noise; freq 14 already bracketed by o5 and o11). No o12 promotion, so the final protocol numbers above stand. Spend: $5.09 estimated in ledger/spend.tsv ($3.95 billed per modal billing report at 20:47, later rows may lag), against the $45 day cap. 10 Dec baseline for comparison: direct x1.0515, held-out x1.0523, fresh held-out x1.0657, product x1.0471."
+}

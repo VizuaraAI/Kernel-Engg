@@ -1,0 +1,54 @@
+{
+ "lab": "fa3",
+ "date": "2026-12-14",
+ "cards": 7,
+ "raced": 2,
+ "kept": [],
+ "final_direct_vs_stock": {
+  "old_compiler_ptxas_13_0": {
+   "what": "control c06_relay vs stock FA3 3.0.1, both built by the judge's frozen image (nvcc/ptxas 13.0); measured 20 Nov 2026, still current because o2 and o3 promoted nothing",
+   "scored_races": [1.0336, 1.033, 1.0319],
+   "cold": 1.0355,
+   "fresh": 1.031,
+   "fresh_heldout": [1.0321, 1.0341, 1.0307]
+  },
+  "same_compiler_ptxas_13_5_79": {
+   "what": "control c06_relay vs stock FA3 3.0.1, BOTH rebuilt with nvcc/ptxas 13.5.79 (CUDA 13.5.1 image, pushed 9 Dec 2026); the honest quote on the newest shipping compiler, 14 Dec 2026",
+   "scored_races": [1.0264, 1.0246, 1.0237],
+   "scored_geomean": 1.0249,
+   "heldout": 1.0299
+  },
+  "toolchain_step_ratios_same_source_new_vs_old_ptxas": {
+   "stock_fa3": 1.0035,
+   "c06_relay": 0.9982,
+   "note": "kept separate from the quote above, as the toolchain card's own effect: the new ptxas gives stock FA3 +0.35% (all non-causal cells, 36/36 checks) and costs the tuned control 0.18%"
+  }
+ },
+ "product_after": 1.0288,
+ "spend_usd": 1.35,
+ "attempts": [
+  {"idea": "o2-T1 toolchain", "race": "stock 13.0 vs stock 13.5.79", "score": 1.0035, "se": 0.0011, "valid": true, "key": "tc51_784d6759"},
+  {"idea": "o2-T1 toolchain", "race": "c06 13.0 vs c06 13.5.79", "score": 0.9982, "se": 0.0012, "valid": true, "key": "tc51_1f90e552"},
+  {"idea": "o2-T1 toolchain", "race": "c06 13.0 vs A1r7-t8 13.5.79 (near-miss retry)", "score": 1.0017, "se": 0.0014, "valid": true, "key": "tc51_4e0bb7ad", "note": "same near miss as 20 Nov (x1.0016); gains only at nc1024/nc2048; below the promotion rule, no confirm run"},
+  {"idea": "o2-T1 toolchain", "race": "c06 13.0 vs t8 13.5.79", "score": null, "valid": false, "note": "fired before the build landed (FileNotFoundError); rerun above"},
+  {"idea": "o3-tc-retune", "race": "c06 13.0 vs v1 cluster-allowed 13.5.79", "score": 0.9892, "se": 0.001, "valid": true, "key": "tc51_8d304b17", "note": "cluster loses every scored non-causal length under 13.5 (nc16384 -4.2%); closes the whole cluster axis"},
+  {"idea": "o3-tc-retune", "race": "c06 13.0 vs v2 L2 40MB 13.5.79 (smoke)", "score": 1.0052, "se": 0.0005, "valid": true, "key": "tc51_2a4d102d", "note": "smoke only; did not hold in full"},
+  {"idea": "o3-tc-retune", "race": "c06 13.0 vs v2 L2 40MB 13.5.79 (full)", "score": 0.9984, "se": 0.0017, "valid": true, "key": "tc51_2a4d102d", "note": "40MB is arithmetically a no-op at the scored shapes (host-side constant, same head sections), so this doubles as a replication of the x0.9982 baseline"},
+  {"idea": "o3-tc-retune", "race": "c06 13.0 vs v3 L2 24MB 13.5.79 (smoke)", "score": 0.992, "se": 0.0015, "valid": true, "key": "tc51_dbc384fa", "note": "c2048 -1.5%, same family as o1's 16MB loss"},
+  {"idea": "o3-tc-retune", "race": "c06 13.0 vs v4 relay-threshold-18 13.5.79", "score": 0.9978, "se": 0.0017, "valid": true, "key": "tc51_e35b31df"},
+  {"idea": "o3-tc-retune", "race": "c06 13.0 vs v5 relay-off 13.5.79", "score": 0.992, "se": 0.0012, "valid": true, "key": "tc51_bf7bedc0", "note": "the relay still pays strongly on 13.5 (off costs nc16384 -3.6%); 12 stays the local optimum (18 and off both lose)"}
+ ],
+ "skipped_with_reason": [
+  {"idea": "O1 16MB L2 budget retry under 13.5", "why": "un-sticking condition failed; its o1 loss was FA4-scheduler semantics (PR #2989 merged into FA4 SM90 on 12 Dec), not instruction order; build tc51_6af120c3 on the volume; o3's 24MB smoke (x0.9920) confirms the direction loses on 13.5 too"},
+  {"idea": "O2 barrier priming retry under 13.5", "why": "SASS shows ptxas 13.5 reorders the causal steady loop by the identical 193 of 469 instructions that 13.0 did; build tc51_d7549fa2 on the volume"},
+  {"idea": "FA4 CuTe SM90 forward wholesale", "why": "frozen worker loads flash_attn_3/_C.abi3.so; cute is a CuTe-DSL JIT package whose pins the judge image lacks; racing it needs judge edits"},
+  {"idea": "c05 tie-position re-race under 13.5", "why": "a code variant, not a constant; its kernel's steady loop is schedule-identical under 13.5 (8 of 593 opcodes), so the 13.0 measurement (middle best by 1.7-1.9%) still applies"},
+  {"idea": "A1r7-t8 stacked on a winning retune", "why": "conditional on a retune winner; none emerged (t8 alone on 13.5: x1.0017)"}
+ ],
+ "o3_retune": {
+  "what": "re-tune the knobs promoted in rounds 2-4 (c03 cluster thresholds, c05 never-cluster, causal L2 section budget 32MB, c06 relay threshold 12) under ptxas 13.5.79, racing the frozen 13.0-built control under the unchanged rule",
+  "verdict": "every 13.0-tuned knob value is still at or above its 13.5 alternatives; the overfit is in the compiled kernel-compiler interaction, not in stale settings; nothing met the promotion rule",
+  "spend_usd": 0.55
+ },
+ "notes": "Outer rounds o2 and o3, 14 Dec 2026. o2 raced the compiler itself: the judge builds with nvcc/ptxas 13.0 (Aug 2025) and NVIDIA shipped 13.1 through 13.5.1 (9 Dec 2026) since the pin. The build recipe is candidate-side (the frozen judge races keys from the shared volume), so tools/tc_build.py rebuilt the pinned sources with the 13.5.1 image, everything else identical, and the frozen race/check protocol was untouched. Result: a real, free, judge-approved +0.35% for stock FA3 from recompiling, but -0.18% for the tuned control; ptxas 13.5 leaves c06's steady loops essentially as 13.0 scheduled them (causal 1/469 reordered) while rewriting the tail-relay loop (344/591), and it reproduces the identical 193/469 reschedule that killed the O2 port, so the plateau is structural, not a stale-compiler artifact. o3 then re-swept the lab's own knob settings under 13.5 (cluster choice, L2 budget, relay threshold): all five variants lost or washed, so the control's settings were never the stale part either. Nothing met the frozen promotion rule in either round; the control and its x1.0288 product stand. Honest lecture quote: the six promoted steps are worth about x1.025 scored / x1.030 held-out on the newest compiler, x1.033 on the pinned one; about half a percent of the old edge belonged to the compiler. Mac DNS outage 17:15-20:25 IST; builds completed server-side and their cost was re-added to spend.tsv by hand. o3 ledger rows carry [outer:o3-tc-retune] notes under round field o2."
+}

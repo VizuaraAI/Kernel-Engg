@@ -1,0 +1,6 @@
+{"ts": "2026-12-10 17:53:46", "key": "352454229f9b", "cell": "nc4096", "ok": true, "seconds": 15.1, "ncu_seconds": 14.3, "laptop_wall_s": 20.3, "file": "20261210_175346_352454229f9b_nc4096.json"}
+{"ts": "2026-12-10 18:03:57", "key": "823faa3c8d23", "cell": "c4096", "ok": true, "seconds": 15.8, "ncu_seconds": 14.6, "laptop_wall_s": 37.5, "file": "20261210_180357_823faa3c8d23_c4096.json"}
+{"ts": "2026-12-10 18:04:09", "key": "823faa3c8d23", "cell": "nc1024", "ok": true, "seconds": 13.5, "ncu_seconds": 12.4, "laptop_wall_s": 48.8, "file": "20261210_180409_823faa3c8d23_nc1024.json"}
+{"ts": "2026-12-10 19:03:45", "key": "6afa09aae573", "cell": "c4096", "ok": true, "seconds": 15.2, "ncu_seconds": 14.2, "laptop_wall_s": 23.0, "file": "20261210_190345_6afa09aae573_c4096.json"}
+{"ts": "2026-12-10 19:04:05", "key": "6afa09aae573", "cell": "nc4096", "ok": true, "seconds": 11.7, "ncu_seconds": 10.8, "laptop_wall_s": 19.5, "file": "20261210_190405_6afa09aae573_nc4096.json"}
+{"ts": "2026-12-14 20:48:12", "key": "d9ef201a86c1", "cell": "c4096", "ok": true, "seconds": 14.7, "ncu_seconds": 13.7, "laptop_wall_s": 20.9, "file": "20261214_204812_d9ef201a86c1_c4096.json"}

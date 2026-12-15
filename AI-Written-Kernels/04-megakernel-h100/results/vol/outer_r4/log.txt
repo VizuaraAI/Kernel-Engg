@@ -1,0 +1,103 @@
+NEW_NVCC: Cuda compilation tools, release 13.2, V13.2.86
+
+Loading weights:   0%|          | 0/272 [00:00<?, ?it/s]
+Loading weights:  34%|███▍      | 93/272 [00:00<00:00, 924.46it/s]
+Loading weights:  90%|█████████ | 246/272 [00:00<00:00, 1260.80it/s]
+Loading weights: 100%|██████████| 272/272 [00:00<00:00, 1263.16it/s]
+BUILT relacq {"name": "relacq", "kernel": "cands/relacq.cu", "define": ["OPT=15", "UNROLL=2", "DOT=1", "RELACQ=1", "TAG=rq"]}
+BUILT relacq2 {"name": "relacq2", "kernel": "cands/relacq.cu", "define": ["OPT=15", "UNROLL=2", "DOT=1", "RELACQ=1", "TAG=rq2"]}
+BUILT ctrl {"name": "ctrl", "kernel": "byo_kernel.cu", "define": ["OPT=15", "UNROLL=2", "DOT=1", "TAG=ctrl"]}
+BUILT rq-nvcc {"name": "rq-nvcc", "kernel": "cands/relacq.cu", "define": ["OPT=15", "UNROLL=2", "DOT=1", "RELACQ=1", "TAG=rq132"], "path_prepend": "/usr/local/cuda-new/bin"}
+BUILT ctrl-nvcc {"name": "ctrl-nvcc", "kernel": "byo_kernel.cu", "define": ["OPT=15", "UNROLL=2", "DOT=1", "TAG=c132"], "path_prepend": "/usr/local/cuda-new/bin"}
+BUILT dsmem {"name": "dsmem", "kernel": "cands/dsmem.cu", "define": ["OPT=15", "UNROLL=2", "DOT=1", "RELACQ=1", "DSMEM=1", "TAG=ds"]}
+BUILT pf2 {"name": "pf2", "kernel": "cands/pf2.cu", "define": ["OPT=15", "UNROLL=2", "DOT=1", "RELACQ=1", "PF=2", "TAG=pf2"]}
+BUILT pf3 {"name": "pf3", "kernel": "cands/pf2.cu", "define": ["OPT=15", "UNROLL=2", "DOT=1", "RELACQ=1", "PF=3", "TAG=pf3"]}
+[transformers] `past_key_values`/`cache_params` are deprecated. Use `cache` instead.
+/usr/local/lib/python3.13/site-packages/torch/nn/modules/module.py:1794: FutureWarning: `past_key_values` is deprecated and will be removed in version 5.40.0 for `LlamaForCausalLM.forward`. Use `cache` instead.
+  return forward_call(*args, **kwargs)
+ARM relacq {"positions": 53, "same_next_token": 53, "worst_rel_error": 3.399823071958963e-06, "smallest_ref_margin": 0.0462799072265625, "passed": true, "wide_same": 53, "wide_err": 2.895603074648534e-06}
+ARM relacq2 {"positions": 53, "same_next_token": 53, "worst_rel_error": 3.399823071958963e-06, "smallest_ref_margin": 0.0462799072265625, "passed": true, "wide_same": 53, "wide_err": 2.895603074648534e-06}
+ARM ctrl {"positions": 53, "same_next_token": 53, "worst_rel_error": 3.399823071958963e-06, "smallest_ref_margin": 0.0462799072265625, "passed": true, "wide_same": 53, "wide_err": 2.895603074648534e-06}
+ARM rq-nvcc {"positions": 53, "same_next_token": 53, "worst_rel_error": 3.399823071958963e-06, "smallest_ref_margin": 0.0462799072265625, "passed": true, "wide_same": 53, "wide_err": 2.895603074648534e-06}
+ARM ctrl-nvcc {"positions": 53, "same_next_token": 53, "worst_rel_error": 3.399823071958963e-06, "smallest_ref_margin": 0.0462799072265625, "passed": true, "wide_same": 53, "wide_err": 2.895603074648534e-06}
+ARM dsmem {"positions": 53, "same_next_token": 53, "worst_rel_error": 3.915486104233423e-06, "smallest_ref_margin": 0.0462799072265625, "passed": true, "wide_same": 53, "wide_err": 2.895603074648534e-06}
+ARM pf2 {"positions": 53, "same_next_token": 53, "worst_rel_error": 3.399823071958963e-06, "smallest_ref_margin": 0.0462799072265625, "passed": true, "wide_same": 53, "wide_err": 2.895603074648534e-06}
+ARM pf3 {"positions": 53, "same_next_token": 53, "worst_rel_error": 3.399823071958963e-06, "smallest_ref_margin": 0.0462799072265625, "passed": true, "wide_same": 53, "wide_err": 2.895603074648534e-06}
+BLOCK aa4 relacq 551.33 503.05
+BLOCK aa4 relacq2 551.99 502.27
+BLOCK aa4 relacq2 554.94 505.33
+BLOCK aa4 relacq 555.77 507.56
+BLOCK aa4 relacq2 554.74 505.48
+BLOCK aa4 relacq 550.54 502.85
+BLOCK aa4 relacq 551.17 502.34
+BLOCK aa4 relacq2 554.69 505.84
+RACE aa4 relacq 551.3 vs relacq2 554.7 ratio 1.0063
+BLOCK endgame_rq ctrl 609.81 562.39
+BLOCK endgame_rq relacq 550.27 502.34
+BLOCK endgame_rq relacq 551.26 503.94
+BLOCK endgame_rq ctrl 612.5 564.07
+BLOCK endgame_rq relacq 551.54 502.39
+BLOCK endgame_rq ctrl 609.73 562.44
+BLOCK endgame_rq ctrl 611.32 562.6
+BLOCK endgame_rq relacq 551.82 503.41
+RACE endgame_rq ctrl 610.6 vs relacq 551.4 ratio 0.9031
+BLOCK nvcc_champ relacq 554.99 506.73
+BLOCK nvcc_champ rq-nvcc 558.15 509.83
+BLOCK nvcc_champ rq-nvcc 555.72 506.25
+BLOCK nvcc_champ relacq 555.21 506.43
+BLOCK nvcc_champ rq-nvcc 557.2 508.34
+BLOCK nvcc_champ relacq 555.65 507.87
+BLOCK nvcc_champ relacq 551.54 502.77
+BLOCK nvcc_champ rq-nvcc 558.02 508.49
+RACE nvcc_champ relacq 555.1 vs rq-nvcc 557.6 ratio 1.0045
+BLOCK nvcc_stock ctrl 609.75 561.04
+BLOCK nvcc_stock ctrl-nvcc 603.69 555.68
+BLOCK nvcc_stock ctrl-nvcc 603.7 555.02
+BLOCK nvcc_stock ctrl 612.4 564.15
+BLOCK nvcc_stock ctrl-nvcc 605.47 556.17
+BLOCK nvcc_stock ctrl 610.7 561.98
+BLOCK nvcc_stock ctrl 612.6 564.24
+BLOCK nvcc_stock ctrl-nvcc 604.29 556.97
+RACE nvcc_stock ctrl 611.5 vs ctrl-nvcc 604.0 ratio 0.9877
+BLOCK dsmem relacq 550.46 502.17
+BLOCK dsmem dsmem 582.38 564.61
+BLOCK dsmem dsmem 582.55 564.24
+BLOCK dsmem relacq 556.05 506.75
+BLOCK dsmem dsmem 582.88 564.94
+BLOCK dsmem relacq 550.49 502.36
+BLOCK dsmem relacq 555.86 508.04
+BLOCK dsmem dsmem 583.12 565.18
+RACE dsmem relacq 553.2 vs dsmem 582.7 ratio 1.0534
+BLOCK pf2 relacq 551.74 504.85
+BLOCK pf2 pf2 558.49 514.52
+BLOCK pf2 pf2 557.62 512.73
+BLOCK pf2 relacq 551.26 502.8
+BLOCK pf2 pf2 559.23 515.36
+BLOCK pf2 relacq 556.42 508.79
+BLOCK pf2 relacq 551.46 502.56
+BLOCK pf2 pf2 557.54 513.3
+RACE pf2 relacq 551.6 vs pf2 558.1 ratio 1.0117
+BLOCK pf3 relacq 551.57 504.71
+BLOCK pf3 pf3 566.74 518.9
+BLOCK pf3 pf3 566.65 521.15
+BLOCK pf3 relacq 551.09 504.35
+BLOCK pf3 pf3 566.81 519.65
+BLOCK pf3 relacq 555.95 507.25
+BLOCK pf3 relacq 551.66 503.95
+BLOCK pf3 pf3 566.0 519.11
+RACE pf3 relacq 551.6 vs pf3 566.7 ratio 1.0273
+BLOCK dsmem_total ctrl 612.47 566.4
+BLOCK dsmem_total dsmem 582.86 564.25
+BLOCK dsmem_total dsmem 582.62 564.51
+BLOCK dsmem_total ctrl 612.38 564.27
+BLOCK dsmem_total dsmem 582.53 565.36
+BLOCK dsmem_total ctrl 609.63 562.55
+BLOCK dsmem_total ctrl 610.63 561.43
+BLOCK dsmem_total dsmem 582.34 564.99
+RACE dsmem_total ctrl 611.5 vs dsmem 582.6 ratio 0.9527
+wrote /out/outer_r4/races.json
+decode_eager_0 inductor: {"backend": "inductor", "post_grad_sha256": "cab96e5ef6cbd8a878e2b282790c3f21cbd8ef2dfcaf777666936bfb561fc026", "hoist_params": false, "cudnn_sdp_enabled": true, "complete_call_us": 1791.5214999959517, "pipelined_call_us": 1291.0980899999913, "launch_count": 569, "kernel_duration_us": 1264.661, "compile_s": 69.160755213, "inductor_fallback_ops": 0, "pct_sol_pipelined": 4.7
+decode_eager_0 megabake: {"backend": "megabake", "post_grad_sha256": "cab96e5ef6cbd8a878e2b282790c3f21cbd8ef2dfcaf777666936bfb561fc026", "hoist_params": false, "cudnn_sdp_enabled": true, "complete_call_us": 1258.58700000947, "pipelined_call_us": 813.089969999794, "launch_count": 1, "kernel_duration_us": 900.581, "compile_s": 33.097226716999984, "inductor_fallback_ops": 0, "pct_sol_pipelined": 7.54
+wrote /out/outer_r4/megabake/report.json
+
+[exit 0]

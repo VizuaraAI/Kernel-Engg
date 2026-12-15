@@ -1,0 +1,18 @@
+[
+ {"name": "aa4",        "x": {"name": "relacq", "kernel": "cands/relacq.cu","define": ["OPT=15","UNROLL=2","DOT=1","RELACQ=1","TAG=rq"]},
+                        "y": {"name": "relacq2","kernel": "cands/relacq.cu","define": ["OPT=15","UNROLL=2","DOT=1","RELACQ=1","TAG=rq2"]}},
+ {"name": "endgame_rq", "x": {"name": "ctrl",   "kernel": "byo_kernel.cu",  "define": ["OPT=15","UNROLL=2","DOT=1","TAG=ctrl"]},
+                        "y": {"name": "relacq", "kernel": "cands/relacq.cu","define": ["OPT=15","UNROLL=2","DOT=1","RELACQ=1","TAG=rq"]}},
+ {"name": "nvcc_champ", "x": {"name": "relacq", "kernel": "cands/relacq.cu","define": ["OPT=15","UNROLL=2","DOT=1","RELACQ=1","TAG=rq"]},
+                        "y": {"name": "rq-nvcc","kernel": "cands/relacq.cu","define": ["OPT=15","UNROLL=2","DOT=1","RELACQ=1","TAG=rq132"], "path_prepend": "/usr/local/cuda-new/bin"}},
+ {"name": "nvcc_stock", "x": {"name": "ctrl",   "kernel": "byo_kernel.cu",  "define": ["OPT=15","UNROLL=2","DOT=1","TAG=ctrl"]},
+                        "y": {"name": "ctrl-nvcc","kernel": "byo_kernel.cu","define": ["OPT=15","UNROLL=2","DOT=1","TAG=c132"], "path_prepend": "/usr/local/cuda-new/bin"}},
+ {"name": "dsmem",      "x": {"name": "relacq", "kernel": "cands/relacq.cu","define": ["OPT=15","UNROLL=2","DOT=1","RELACQ=1","TAG=rq"]},
+                        "y": {"name": "dsmem",  "kernel": "cands/dsmem.cu", "define": ["OPT=15","UNROLL=2","DOT=1","RELACQ=1","DSMEM=1","TAG=ds"]}},
+ {"name": "pf2",        "x": {"name": "relacq", "kernel": "cands/relacq.cu","define": ["OPT=15","UNROLL=2","DOT=1","RELACQ=1","TAG=rq"]},
+                        "y": {"name": "pf2",    "kernel": "cands/pf2.cu",   "define": ["OPT=15","UNROLL=2","DOT=1","RELACQ=1","PF=2","TAG=pf2"]}},
+ {"name": "pf3",        "x": {"name": "relacq", "kernel": "cands/relacq.cu","define": ["OPT=15","UNROLL=2","DOT=1","RELACQ=1","TAG=rq"]},
+                        "y": {"name": "pf3",    "kernel": "cands/pf2.cu",   "define": ["OPT=15","UNROLL=2","DOT=1","RELACQ=1","PF=3","TAG=pf3"]}},
+ {"name": "dsmem_total","x": {"name": "ctrl",   "kernel": "byo_kernel.cu",  "define": ["OPT=15","UNROLL=2","DOT=1","TAG=ctrl"]},
+                        "y": {"name": "dsmem",  "kernel": "cands/dsmem.cu", "define": ["OPT=15","UNROLL=2","DOT=1","RELACQ=1","DSMEM=1","TAG=ds"]}}
+]

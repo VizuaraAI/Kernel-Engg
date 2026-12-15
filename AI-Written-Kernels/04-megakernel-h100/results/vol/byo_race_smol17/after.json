@@ -1,0 +1,106 @@
+{
+ "model": "HuggingFaceTB/SmolLM-1.7B",
+ "gpu": "NVIDIA H100 80GB HBM3",
+ "kernel": "byo_kernel.cu",
+ "label": "",
+ "runs": [
+  {
+   "info": {
+    "defs": {
+     "H": 2048,
+     "I": 8192,
+     "NH": 32,
+     "NKV": 32,
+     "HD": 64,
+     "NL": 24,
+     "V": 49152,
+     "CAP": 4400,
+     "G": 132,
+     "T": 1024,
+     "QKV_BIAS": 0,
+     "EPS": "1e-05f",
+     "ATT_SCALE": "0.125f",
+     "OPT": "31",
+     "UNROLL": "1",
+     "DOT": "2"
+    },
+    "tied": true,
+    "qkv_bias": false,
+    "compile_s": 0.0,
+    "blocks_per_sm": 1,
+    "weight_bytes": 3422552064,
+    "param_bytes": 3422752768,
+    "barriers": 120,
+    "jobs": 121,
+    "kernel_lines": 607,
+    "wpr": {
+     "qkv": 1,
+     "o": 2,
+     "gu": 1,
+     "d": 2,
+     "lm": 1
+    }
+   },
+   "judge": {
+    "positions": 53,
+    "same_next_token": 53,
+    "worst_rel_error": 1.510200149823504e-06,
+    "smallest_ref_margin": 0.2355022430419922,
+    "passed": true,
+    "wide_same": 53,
+    "wide_err": 3.226007265766384e-06
+   },
+   "judge_wide": {
+    "positions": 53,
+    "same_next_token": 53,
+    "worst_rel_error": 3.226007265766384e-06,
+    "smallest_ref_margin": 0.2355022430419922,
+    "passed": true
+   },
+   "time": {
+    "complete_call_us": 1478.9704999884634,
+    "pipelined_call_us": 1521.2341400001606,
+    "kernel_event_us": 1543.7920093536377,
+    "launch_count": 1,
+    "samples": 100,
+    "floor_us": 1021.7172441791046,
+    "pct_of_limit": 67.1637072370067
+   },
+   "repeats": [
+    1519.4207000001825,
+    1520.1066600002378,
+    1519.1346500000689,
+    1519.4108600007894,
+    1521.1988100008966
+   ],
+   "contexts": {
+    "128": {
+     "complete_call_us": 1530.9744999854047,
+     "pipelined_call_us": 1531.5927249986316,
+     "kernel_event_us": 1543.183982372284,
+     "launch_count": 1,
+     "samples": 40
+    },
+    "1024": {
+     "complete_call_us": 1694.2065000193907,
+     "pipelined_call_us": 1689.8125499977825,
+     "kernel_event_us": 1696.7359781265259,
+     "launch_count": 1,
+     "samples": 40
+    },
+    "4096": {
+     "complete_call_us": 2139.4749999785745,
+     "pipelined_call_us": 2136.330449999946,
+     "kernel_event_us": 2143.760085105896,
+     "launch_count": 1,
+     "samples": 40
+    }
+   }
+  }
+ ],
+ "reference": {
+  "prompt": "The capital of France is",
+  "tokens": 53,
+  "text": "The capital of France is Paris.\nThe capital of France is Paris.\nThe capital of France is Paris.\nThe capital of France is Paris.\nThe capital of France is Paris.\nThe capital of France is Paris.\nThe capital of France is"
+ }
+}

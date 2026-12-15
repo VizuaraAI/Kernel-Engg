@@ -1,0 +1,61 @@
+Note that running a local entrypoint in detached mode only keeps the last triggered Modal function alive after the parent process has been killed or disconnected.
+✓ Initialized. View run at 
+https://modal.com/apps/rajatdandekar/main/ap-uLmJBbBgCsy36lS5oDX9p2
+✓ Created objects.
+├── 🔨 Created mount /Users/rajat/Desktop/Ramco Rise Claude 
+│   3/kernel-cohort-site/megakernel-book/lab/app.py
+├── 🔨 Created mount /Users/rajat/Desktop/Ramco Rise Claude 
+│   3/kernel-cohort-site/megakernel-book/lab/src
+└── 🔨 Created function h100.
+
+==========
+== CUDA ==
+==========
+
+CUDA Version 13.0.1
+
+Container image Copyright (c) 2016-2023, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+
+This container image and its contents are governed by the NVIDIA Deep Learning Container License.
+By pulling and using the container, you accept the terms and conditions of this license:
+https://developer.nvidia.com/ngc/nvidia-deep-learning-container-license
+
+A copy of this license is made available in this container at /NGC-DL-CONTAINER-LICENSE for your convenience.
+
+== tune
+OPT 15 UNROLL1 DOT1 G 132 T 1024 wpr {'qkv': 3, 'o': 4, 'gu': 1, 'd': 4, 'lm': 1} fit 1 | same 53 / 53 err 2.8e-06 wide 53 2.8e-06 | complete 750 pipelined 784 event 793 pct 37.6
+OPT 15 UNROLL1 DOT2 G 132 T 1024 wpr {'qkv': 3, 'o': 4, 'gu': 1, 'd': 4, 'lm': 1} fit 1 | same 53 / 53 err 2.1e-06 wide 53 2.1e-06 | complete 805 pipelined 838 event 850 pct 35.2
+OPT 15 UNROLL2 DOT1 G 132 T 1024 wpr {'qkv': 3, 'o': 4, 'gu': 1, 'd': 4, 'lm': 1} fit 1 | same 53 / 53 err 3.3e-06 wide 53 3.3e-06 | complete 754 pipelined 789 event 798 pct 37.4
+OPT 15 UNROLL2 DOT2 G 132 T 1024 wpr {'qkv': 3, 'o': 4, 'gu': 1, 'd': 4, 'lm': 1} fit 1 | same 53 / 53 err 3.1e-06 wide 53 3.1e-06 | complete 767 pipelined 802 event 811 pct 36.8
+OPT 31 UNROLL1 DOT1 G 132 T 1024 wpr {'qkv': 3, 'o': 4, 'gu': 1, 'd': 4, 'lm': 1} fit 1 | same 53 / 53 err 2.8e-06 wide 53 2.8e-06 | complete 726 pipelined 746 event 762 pct 39.5
+OPT 31 UNROLL1 DOT2 G 132 T 1024 wpr {'qkv': 3, 'o': 4, 'gu': 1, 'd': 4, 'lm': 1} fit 1 | same 53 / 53 err 2.1e-06 wide 53 2.1e-06 | complete 737 pipelined 771 event 778 pct 38.3
+OPT 31 UNROLL2 DOT1 G 132 T 1024 wpr {'qkv': 3, 'o': 4, 'gu': 1, 'd': 4, 'lm': 1} fit 1 | same 53 / 53 err 3.3e-06 wide 53 3.3e-06 | complete 721 pipelined 755 event 761 pct 39.0
+OPT 31 UNROLL2 DOT2 G 132 T 1024 wpr {'qkv': 3, 'o': 4, 'gu': 1, 'd': 4, 'lm': 1} fit 1 | same 53 / 53 err 3.1e-06 wide 53 3.1e-06 | complete 720 pipelined 755 event 759 pct 39.1
+== best: OPT=31 UNROLL=1 DOT=1
+== ours, before
+   contexts (pipelined us): {"128": 752, "1024": 779, "4096": 934}
+OPT 31 UNROLL1 DOT1 G 132 T 1024 wpr {'qkv': 3, 'o': 4, 'gu': 1, 'd': 4, 'lm': 1} fit 1 | same 53 / 53 err 2.8e-06 wide 53 2.8e-06 | complete 714 pipelined 746 event 754 pct 39.6
+== megabake
+decode_eager_0 inductor: {"backend": "inductor", "post_grad_sha256": "4b60adba5196e235a871f6c72a778b0e1f97764554782cf09d003fb45fdfb571", "hoist_params": false, "cudnn_sdp_enabled": true, "complete_call_us": 1725.9355000049936, "pipelined_call_us": 1325.8555199999478, "launch_count": 480, "kernel_duration_us": 1335.365, "compile_s": 34.564142583999995, "inductor_fallback_ops": 0, "pct_sol_pipelined
+decode_eager_0 megabake: {"backend": "megabake", "post_grad_sha256": "4b60adba5196e235a871f6c72a778b0e1f97764554782cf09d003fb45fdfb571", "hoist_params": false, "cudnn_sdp_enabled": true, "complete_call_us": 1374.6320000080914, "pipelined_call_us": 934.8731000000043, "launch_count": 1, "kernel_duration_us": 922.841, "compile_s": 21.31223154, "inductor_fallback_ops": 0, "pct_sol_pipelined": 24.08, "
+decode_eager_1024 inductor: {"backend": "inductor", "post_grad_sha256": "2154edbf7559db1044a5fc923da004e41a6489c4d883cc098140e06e1885bd23", "hoist_params": false, "cudnn_sdp_enabled": true, "complete_call_us": 2200.5479999904765, "pipelined_call_us": 1498.7788300001623, "launch_count": 480, "kernel_duration_us": 1486.393, "compile_s": 23.141530804000013, "inductor_fallback_ops": 0, "pct_sol_pipeli
+decode_eager_1024 megabake: {"backend": "megabake", "post_grad_sha256": "2154edbf7559db1044a5fc923da004e41a6489c4d883cc098140e06e1885bd23", "hoist_params": false, "cudnn_sdp_enabled": true, "complete_call_us": 1562.0015000052945, "pipelined_call_us": 1092.0826699998543, "launch_count": 1, "kernel_duration_us": 1067.185, "compile_s": 27.002929513999987, "inductor_fallback_ops": 0, "pct_sol_pipeline
+decode_eager_4096 inductor: {"backend": "inductor", "post_grad_sha256": "ad94401ab9cda1ac75cc442156f9fc0ac8285cab9d8bd798a61950a0626f0385", "hoist_params": false, "cudnn_sdp_enabled": true, "complete_call_us": 2809.420500000215, "pipelined_call_us": 1978.6692200000286, "launch_count": 480, "kernel_duration_us": 1942.247, "compile_s": 26.426047458, "inductor_fallback_ops": 0, "pct_sol_pipelined": 1
+decode_eager_4096 megabake: {"backend": "megabake", "post_grad_sha256": "ad94401ab9cda1ac75cc442156f9fc0ac8285cab9d8bd798a61950a0626f0385", "hoist_params": false, "cudnn_sdp_enabled": true, "complete_call_us": 1691.423499977418, "pipelined_call_us": 1122.2580800000515, "launch_count": 1, "kernel_duration_us": 1099.637, "compile_s": 39.505874515000016, "inductor_fallback_ops": 0, "pct_sol_pipelined
+decode_flex_attention_0 inductor: {"backend": "inductor", "post_grad_sha256": "7e8ae1c2676d157f1a013bf7c6846db46fd8ff3eacdb1bbc882a89ccb02753b0", "hoist_params": false, "cudnn_sdp_enabled": true, "complete_call_us": 2029.5189999899321, "pipelined_call_us": 1348.3760700000857, "launch_count": 489, "kernel_duration_us": 1360.372, "compile_s": 29.490864026999986, "inductor_fallback_ops": 2, "pct_sol_
+decode_flex_attention_0 megabake: {"backend": "megabake", "post_grad_sha256": "7e8ae1c2676d157f1a013bf7c6846db46fd8ff3eacdb1bbc882a89ccb02753b0", "hoist_params": false, "cudnn_sdp_enabled": true, "complete_call_us": 1410.3480000073887, "pipelined_call_us": 935.8559399998967, "launch_count": 1, "kernel_duration_us": 922.789, "compile_s": 19.025666779000005, "inductor_fallback_ops": 0, "pct_sol_pipe
+decode_flex_attention_1024 inductor: {"backend": "inductor", "post_grad_sha256": "d18cfb17000145bf6d0800fb7fd1205d919b06619e12a104b423818f76de9993", "hoist_params": false, "cudnn_sdp_enabled": true, "complete_call_us": 2538.881999981868, "pipelined_call_us": 1542.4517000002425, "launch_count": 489, "kernel_duration_us": 1541.461, "compile_s": 27.738495544999978, "inductor_fallback_ops": 2, "pct_so
+decode_flex_attention_1024 megabake: {"backend": "megabake", "post_grad_sha256": "d18cfb17000145bf6d0800fb7fd1205d919b06619e12a104b423818f76de9993", "hoist_params": false, "cudnn_sdp_enabled": true, "complete_call_us": 1624.5785000137403, "pipelined_call_us": 1105.7129499999974, "launch_count": 1, "kernel_duration_us": 1080.98, "compile_s": 21.496483591000015, "inductor_fallback_ops": 0, "pct_sol_
+decode_flex_attention_4096 inductor: {"backend": "inductor", "post_grad_sha256": "9e0db92ed8be2801d4211a2f4d0e88733a922bb96d906f1b60c479e9ad0a1a21", "hoist_params": false, "cudnn_sdp_enabled": true, "complete_call_us": 2498.0269999446136, "pipelined_call_us": 1752.8025399997205, "launch_count": 489, "kernel_duration_us": 1745.283, "compile_s": 26.624909521000063, "inductor_fallback_ops": 2, "pct_s
+decode_flex_attention_4096 megabake: {"backend": "megabake", "post_grad_sha256": "9e0db92ed8be2801d4211a2f4d0e88733a922bb96d906f1b60c479e9ad0a1a21", "hoist_params": false, "cudnn_sdp_enabled": true, "complete_call_us": 1696.159999937663, "pipelined_call_us": 1106.7468900000677, "launch_count": 1, "kernel_duration_us": 1068.437, "compile_s": 21.44972587399991, "inductor_fallback_ops": 0, "pct_sol_p
+wrote /out/byo_race_qwen/megabake/report.json
+== ours, after
+   contexts (pipelined us): {"128": 751, "1024": 778, "4096": 933}
+OPT 31 UNROLL1 DOT1 G 132 T 1024 wpr {'qkv': 3, 'o': 4, 'gu': 1, 'd': 4, 'lm': 1} fit 1 | same 53 / 53 err 2.8e-06 wide 53 2.8e-06 | complete 712 pipelined 746 event 753 pct 39.6
+== profile
+   profile: q, k, v rows 102 (4.25/layer)  attention 83 (3.44/layer)  output rows 65 (2.70/layer)  gate and up rows 238 (9.93/layer)  down rows 128 (5.31/layer)  final scores 95 (0.00/layer) | total 710
+OPT 31 UNROLL1 DOT1 G 132 T 1024 wpr {'qkv': 3, 'o': 4, 'gu': 1, 'd': 4, 'lm': 1} fit 1 | same 53 / 53 err 2.8e-06 wide 53 2.8e-06 | complete 727 pipelined 761 event 775 pct 38.7
+== done
+[exit 0] tag=byo_race_qwen
+✓ App completed. View run at 
+https://modal.com/apps/rajatdandekar/main/ap-uLmJBbBgCsy36lS5oDX9p2

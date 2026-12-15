@@ -1,0 +1,78 @@
+
+Loading weights:   0%|          | 0/272 [00:00<?, ?it/s]
+Loading weights:  32%|███▏      | 86/272 [00:00<00:00, 857.52it/s]
+Loading weights:  83%|████████▎ | 225/272 [00:00<00:00, 1168.03it/s]
+Loading weights: 100%|██████████| 272/272 [00:00<00:00, 1211.03it/s]
+BUILT relacq {"name": "relacq", "kernel": "cands/relacq.cu", "define": ["OPT=15", "UNROLL=2", "DOT=1", "RELACQ=1", "TAG=rq"]}
+BUILT relacq2 {"name": "relacq2", "kernel": "cands/relacq.cu", "define": ["OPT=15", "UNROLL=2", "DOT=1", "RELACQ=1", "TAG=rq2"]}
+BUILT nsleep {"name": "nsleep", "kernel": "cands/nsleep.cu", "define": ["OPT=15", "UNROLL=2", "DOT=1", "RELACQ=1", "NSLEEP=1", "TAG=ns"]}
+BUILT rq31 {"name": "rq31", "kernel": "cands/relacq.cu", "define": ["OPT=31", "UNROLL=2", "DOT=1", "RELACQ=1", "TAG=rq31"]}
+BUILT ctrl {"name": "ctrl", "kernel": "byo_kernel.cu", "define": ["OPT=15", "UNROLL=2", "DOT=1", "TAG=ctrl"]}
+[transformers] `past_key_values`/`cache_params` are deprecated. Use `cache` instead.
+/usr/local/lib/python3.13/site-packages/torch/nn/modules/module.py:1794: FutureWarning: `past_key_values` is deprecated and will be removed in version 5.40.0 for `LlamaForCausalLM.forward`. Use `cache` instead.
+  return forward_call(*args, **kwargs)
+ARM relacq {"positions": 53, "same_next_token": 53, "worst_rel_error": 3.399823071958963e-06, "smallest_ref_margin": 0.0462799072265625, "passed": true, "wide_same": 53, "wide_err": 2.895603074648534e-06}
+ARM relacq2 {"positions": 53, "same_next_token": 53, "worst_rel_error": 3.399823071958963e-06, "smallest_ref_margin": 0.0462799072265625, "passed": true, "wide_same": 53, "wide_err": 2.895603074648534e-06}
+ARM nsleep {"positions": 53, "same_next_token": 53, "worst_rel_error": 3.399823071958963e-06, "smallest_ref_margin": 0.0462799072265625, "passed": true, "wide_same": 53, "wide_err": 2.895603074648534e-06}
+ARM rq31 {"positions": 53, "same_next_token": 53, "worst_rel_error": 3.399823071958963e-06, "smallest_ref_margin": 0.0462799072265625, "passed": true, "wide_same": 53, "wide_err": 2.895603074648534e-06}
+ARM ctrl {"positions": 53, "same_next_token": 53, "worst_rel_error": 3.399823071958963e-06, "smallest_ref_margin": 0.0462799072265625, "passed": true, "wide_same": 53, "wide_err": 2.895603074648534e-06}
+BLOCK aa5 relacq 548.13 500.29
+BLOCK aa5 relacq2 552.65 503.25
+BLOCK aa5 relacq2 547.53 499.28
+BLOCK aa5 relacq 547.66 500.57
+BLOCK aa5 relacq2 548.36 499.64
+BLOCK aa5 relacq 549.42 499.06
+BLOCK aa5 relacq 547.74 499.98
+BLOCK aa5 relacq2 552.99 504.51
+RACE aa5 relacq 547.9 vs relacq2 550.5 ratio 1.0047
+BLOCK nsleep relacq 548.33 500.96
+BLOCK nsleep nsleep 558.55 511.06
+BLOCK nsleep nsleep 559.92 513.23
+BLOCK nsleep relacq 552.56 503.4
+BLOCK nsleep nsleep 560.0 512.66
+BLOCK nsleep relacq 552.26 503.7
+BLOCK nsleep relacq 548.77 500.79
+BLOCK nsleep nsleep 559.75 512.37
+RACE nsleep relacq 550.5 vs nsleep 559.8 ratio 1.0169
+BLOCK opt31_retune relacq 547.69 501.23
+BLOCK opt31_retune rq31 557.54 510.74
+BLOCK opt31_retune rq31 558.39 512.56
+BLOCK opt31_retune relacq 552.87 504.48
+BLOCK opt31_retune rq31 555.28 508.17
+BLOCK opt31_retune relacq 552.37 503.13
+BLOCK opt31_retune relacq 552.5 503.04
+BLOCK opt31_retune rq31 558.48 511.94
+RACE opt31_retune relacq 552.4 vs rq31 558.0 ratio 1.01
+BLOCK endgame5 ctrl 600.84 560.86
+BLOCK endgame5 relacq 548.22 499.56
+BLOCK endgame5 relacq 552.69 504.26
+BLOCK endgame5 ctrl 601.58 553.52
+BLOCK endgame5 relacq 552.52 504.02
+BLOCK endgame5 ctrl 600.43 551.59
+BLOCK endgame5 ctrl 601.28 552.97
+BLOCK endgame5 relacq 549.79 500.23
+RACE endgame5 ctrl 601.1 vs relacq 551.2 ratio 0.917
+BLOCK ns_total ctrl 600.74 552.77
+BLOCK ns_total nsleep 557.46 510.7
+BLOCK ns_total nsleep 558.72 511.92
+BLOCK ns_total ctrl 601.08 553.67
+BLOCK ns_total nsleep 558.44 511.52
+BLOCK ns_total ctrl 601.14 553.77
+BLOCK ns_total ctrl 600.97 552.88
+BLOCK ns_total nsleep 557.61 511.23
+RACE ns_total ctrl 601.0 vs nsleep 558.0 ratio 0.9285
+BLOCK opt31_total ctrl 601.01 552.53
+BLOCK opt31_total rq31 554.05 506.8
+BLOCK opt31_total rq31 558.36 511.94
+BLOCK opt31_total ctrl 600.69 552.01
+BLOCK opt31_total rq31 558.08 510.83
+BLOCK opt31_total ctrl 601.43 553.49
+BLOCK opt31_total ctrl 601.05 551.6
+BLOCK opt31_total rq31 557.35 509.74
+RACE opt31_total ctrl 601.0 vs rq31 557.7 ratio 0.9279
+wrote /out/outer_r5/races.json
+decode_eager_0 inductor: {"backend": "inductor", "post_grad_sha256": "cab96e5ef6cbd8a878e2b282790c3f21cbd8ef2dfcaf777666936bfb561fc026", "hoist_params": false, "cudnn_sdp_enabled": true, "complete_call_us": 1794.7209999960023, "pipelined_call_us": 1284.588399999791, "launch_count": 569, "kernel_duration_us": 1238.796, "compile_s": 68.560171908, "inductor_fallback_ops": 0, "pct_sol_pipelined": 4.77
+decode_eager_0 megabake: {"backend": "megabake", "post_grad_sha256": "cab96e5ef6cbd8a878e2b282790c3f21cbd8ef2dfcaf777666936bfb561fc026", "hoist_params": false, "cudnn_sdp_enabled": true, "complete_call_us": 1264.3319999909863, "pipelined_call_us": 764.2339800000286, "launch_count": 1, "kernel_duration_us": 749.827, "compile_s": 36.421124694999975, "inductor_fallback_ops": 0, "pct_sol_pipelined": 8
+wrote /out/outer_r5/megabake/report.json
+
+[exit 0]
