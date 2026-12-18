@@ -1,0 +1,73 @@
+{
+  "gpu_key": "H100",
+  "gpu_spec": {
+    "name": "NVIDIA H100 SXM5 80GB",
+    "bf16_tflops_dense": 989.5,
+    "fp8_tflops_dense": 1979.0,
+    "hbm_bw_gbps": 3350.0,
+    "hbm_gb": 80,
+    "sram_kb_per_sm": 228,
+    "sms": 132
+  },
+  "model_id": "Qwen/Qwen4-35B-A3B-FP8",
+  "precision": "FP8",
+  "ctx_len": 1024,
+  "warmup_steps": 5,
+  "timed_steps": 20,
+  "results": [
+    {
+      "batch_size": 1,
+      "expected_unique_experts": 8.0,
+      "flops_per_step_gflops": 7.6,
+      "weight_traffic_gb": 3.8,
+      "arithmetic_intensity_flops_per_byte": 2.0,
+      "ridge_point_flops_per_byte": 590.7,
+      "theoretical_roofline_mfu_pct": 0.339,
+      "theoretical_sol_step_ms": 1.134,
+      "theoretical_sol_tok_s_per_user": 881.6,
+      "measured_step_ms": 139.901,
+      "tok_s_per_user": 7.15,
+      "tok_s_total": 7.15,
+      "achieved_tflops": 0.05,
+      "realized_mfu_pct": 0.003,
+      "achieved_hbm_bw_gbps": 27.2,
+      "hbm_bw_util_pct": 0.8
+    },
+    {
+      "batch_size": 10,
+      "expected_unique_experts": 69.6,
+      "flops_per_step_gflops": 76.0,
+      "weight_traffic_gb": 11.505,
+      "arithmetic_intensity_flops_per_byte": 6.61,
+      "ridge_point_flops_per_byte": 590.7,
+      "theoretical_roofline_mfu_pct": 1.118,
+      "theoretical_sol_step_ms": 3.434,
+      "theoretical_sol_tok_s_per_user": 291.2,
+      "measured_step_ms": 144.776,
+      "tok_s_per_user": 6.91,
+      "tok_s_total": 69.07,
+      "achieved_tflops": 0.52,
+      "realized_mfu_pct": 0.027,
+      "achieved_hbm_bw_gbps": 79.5,
+      "hbm_bw_util_pct": 2.4
+    },
+    {
+      "batch_size": 32,
+      "expected_unique_experts": 163.3,
+      "flops_per_step_gflops": 243.2,
+      "weight_traffic_gb": 23.214,
+      "arithmetic_intensity_flops_per_byte": 10.48,
+      "ridge_point_flops_per_byte": 590.7,
+      "theoretical_roofline_mfu_pct": 1.773,
+      "theoretical_sol_step_ms": 6.93,
+      "theoretical_sol_tok_s_per_user": 144.3,
+      "measured_step_ms": 147.671,
+      "tok_s_per_user": 6.77,
+      "tok_s_total": 216.7,
+      "achieved_tflops": 1.65,
+      "realized_mfu_pct": 0.083,
+      "achieved_hbm_bw_gbps": 157.2,
+      "hbm_bw_util_pct": 4.7
+    }
+  ]
+}
